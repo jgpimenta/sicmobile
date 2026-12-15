@@ -1,6 +1,0 @@
-@Sicgeo.Api_HostAddress = http://localhost:5002
-
-GET {{Sicgeo.Api_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###
