@@ -48,7 +48,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(o =>
 // ─── Banco de Dados ──────────────────────────────────────────────────────────
 builder.Services.AddDbContext<SicMobileDbContext>(o =>
     o.UseSqlServer(
-        builder.Configuration.GetConnectionString("SicgeoDb"),
+        builder.Configuration.GetConnectionString("SicMobileDb"),
         sql => sql.EnableRetryOnFailure()));  // Azure SQL pode sofrer falhas transitórias
 
 // ---------- Controllers e JSON (enums estritos) ----------
