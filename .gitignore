@@ -28,3 +28,9 @@ ios/build/
 Thumbs.db
 .vscode/
 .idea/
+
+# .NET (artefatos de build, cache do Visual Studio e logs locais)
+bin/
+obj/
+.vs/
+logs/
