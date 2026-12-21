@@ -291,7 +291,20 @@ namespace SicMobile.Api.Migrations
                     b.Property<int>("Valor")
                         .HasColumnType("int");
 
+                    b.Property<Guid>("VistoriaId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("ClientId")
+                        .IsUnique();
+
+                    b.HasIndex("ItemChecklistId");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.HasIndex("VistoriaId", "ItemChecklistId")
+                        .IsUnique();
 
                     b.ToTable("RespostasVistoria");
                 });
@@ -368,6 +381,65 @@ namespace SicMobile.Api.Migrations
                     b.ToTable("VinculosEntidadeUsuario");
                 });
 
+            modelBuilder.Entity("SicMobile.Api.Domain.Entities.Vistoria", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("Ativo")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("ChecklistId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("DtAtualizacao")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DtConclusaoUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("DtCriacao")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("DtInicioUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("InstalacaoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Observacao")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<Guid>("ProjetoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("VistoriadorId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChecklistId");
+
+                    b.HasIndex("ClientId")
+                        .IsUnique();
+
+                    b.HasIndex("InstalacaoId");
+
+                    b.HasIndex("VistoriadorId");
+
+                    b.HasIndex("ProjetoId", "Status");
+
+                    b.ToTable("Vistorias", (string)null);
+                });
+
             modelBuilder.Entity("SicMobile.Api.Domain.Entities.Checklist", b =>
                 {
                     b.HasOne("SicMobile.Api.Domain.Entities.Projeto", null)
@@ -415,6 +487,33 @@ namespace SicMobile.Api.Migrations
                     b.Navigation("Entidade");
                 });
 
+            modelBuilder.Entity("SicMobile.Api.Domain.Entities.RespostaVistoria", b =>
+                {
+                    b.HasOne("SicMobile.Api.Domain.Entities.ItemChecklist", "ItemChecklist")
+                        .WithMany()
+                        .HasForeignKey("ItemChecklistId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SicMobile.Api.Domain.Entities.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SicMobile.Api.Domain.Entities.Vistoria", "Vistoria")
+                        .WithMany("Respostas")
+                        .HasForeignKey("VistoriaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ItemChecklist");
+
+                    b.Navigation("Usuario");
+
+                    b.Navigation("Vistoria");
+                });
+
             modelBuilder.Entity("SicMobile.Api.Domain.Entities.VinculoEntidadeUsuario", b =>
                 {
                     b.HasOne("SicMobile.Api.Domain.Entities.Entidade", "Entidade")
@@ -432,6 +531,40 @@ namespace SicMobile.Api.Migrations
                     b.Navigation("Entidade");
 
                     b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("SicMobile.Api.Domain.Entities.Vistoria", b =>
+                {
+                    b.HasOne("SicMobile.Api.Domain.Entities.Checklist", "Checklist")
+                        .WithMany()
+                        .HasForeignKey("ChecklistId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SicMobile.Api.Domain.Entities.Instalacao", "Instalacao")
+                        .WithMany()
+                        .HasForeignKey("InstalacaoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SicMobile.Api.Domain.Entities.Projeto", "Projeto")
+                        .WithMany()
+                        .HasForeignKey("ProjetoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SicMobile.Api.Domain.Entities.Usuario", "Vistoriador")
+                        .WithMany()
+                        .HasForeignKey("VistoriadorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Checklist");
+
+                    b.Navigation("Instalacao");
+
+                    b.Navigation("Projeto");
+
+                    b.Navigation("Vistoriador");
                 });
 
             modelBuilder.Entity("SicMobile.Api.Domain.Entities.Checklist", b =>
@@ -461,6 +594,11 @@ namespace SicMobile.Api.Migrations
             modelBuilder.Entity("SicMobile.Api.Domain.Entities.Usuario", b =>
                 {
                     b.Navigation("Vinculos");
+                });
+
+            modelBuilder.Entity("SicMobile.Api.Domain.Entities.Vistoria", b =>
+                {
+                    b.Navigation("Respostas");
                 });
 #pragma warning restore 612, 618
         }

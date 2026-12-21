@@ -27,6 +27,11 @@
     <PackageReference Include="Serilog.AspNetCore" Version="11.0.1" />
     <PackageReference Include="Serilog.Sinks.File" Version="8.0.0" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
+    <!-- Fixa versões corrigidas de dependências transitivas vulneráveis (NU1903):
+         System.Text.Json vem de Microsoft.Extensions.DependencyModel (Serilog);
+         Microsoft.Bcl.Cryptography vem de Microsoft.IdentityModel.Tokens (JWT). -->
+    <PackageReference Include="System.Text.Json" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>

@@ -17,6 +17,13 @@ public enum StatusProjeto
     Cancelado = 5 
 }
 
+public enum StatusVistoria
+{
+    EmAndamento = 1,
+    Concluida = 2,
+    Cancelada = 3
+}
+
 public enum GrupoItemChecklist 
 { 
     Critico = 1, 
@@ -43,4 +50,4 @@ public enum ErrorCode
     TransicaoStatusInvalida = 7,
     ArquivoInvalido = 8,
     TooManyRequests = 9
-}
+}

@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authentication.JwtBearer;
+﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -16,6 +16,8 @@ using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Scalar.AspNetCore;
 using SicMobile.Api.Common;
+using SicMobile.Api.Common.Exceptions;
+using SicMobile.Api.Application.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -170,8 +172,12 @@ builder.Services
     .AddHealthChecks()
     .AddDbContextCheck<SicMobileDbContext>("sqlserver", tags: ["ready"]);
 
-//
 builder.Services.AddScoped<JwtTokenService>();
+
+// ---------- Serviços da aplicação ----------
+builder.Services.AddScoped<ProjetoService>();
+builder.Services.AddScoped<ChecklistService>();
+builder.Services.AddScoped<VistoriaService>();
 
 // ─── Pipeline HTTP ───────────────────────────────────────────────────────────
 var app = builder.Build();
@@ -185,6 +191,8 @@ app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
     {
         // Mensagem fixa: não expor o texto da exceção (evita enumeração de usuários).
         UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Não autenticado ou sem permissão."),
+        // Erros esperados (404, 400, 403, 409, 422): a mensagem é escrita para o usuário.
+        AppException appEx => (appEx.StatusCode, appEx.Message),
         _ => (StatusCodes.Status500InternalServerError, "Ocorreu um erro inesperado.")
     };
 
@@ -241,4 +249,4 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions
     Predicate = check => check.Tags.Contains("ready")
 });
 
-app.Run();
+app.Run();

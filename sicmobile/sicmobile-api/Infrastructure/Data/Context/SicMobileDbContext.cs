@@ -15,6 +15,7 @@ public class SicMobileDbContext : DbContext
     public DbSet<Instalacao> Instalacoes => Set<Instalacao>();
     public DbSet<Checklist> Checklists => Set<Checklist>();
     public DbSet<ItemChecklist> ItensChecklist => Set<ItemChecklist>();
+    public DbSet<Vistoria> Vistorias => Set<Vistoria>();
     public DbSet<RespostaVistoria> RespostasVistoria => Set<RespostaVistoria>();
     public DbSet<FotoEvidencia> FotosEvidencia => Set<FotoEvidencia>();
 
