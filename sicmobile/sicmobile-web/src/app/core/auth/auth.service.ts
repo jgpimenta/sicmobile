@@ -37,6 +37,7 @@ export class AuthService {
   readonly autenticado = computed(() => this._sessao() !== null);
   readonly nome = computed(() => this._sessao()?.nome ?? '');
   readonly perfil = computed(() => this._sessao()?.perfil ?? '');
+  readonly ehGestao = computed(() => ['Admin', 'Gestao'].includes(this.perfil()));
 
   get token(): string | null {
     return this._sessao()?.token ?? null;
@@ -130,4 +131,4 @@ export class AuthService {
         const bruto = sessionStorage.getItem(CHAVE_SESSAO);
         return bruto ? (JSON.parse(bruto) as Sessao) : null;
     }
-}
+}

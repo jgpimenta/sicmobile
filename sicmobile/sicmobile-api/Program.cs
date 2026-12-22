@@ -11,6 +11,7 @@ using Serilog;
 using SicMobile.Api.Domain.Enums;
 using SicMobile.Api.Infrastructure.Auth;
 using SicMobile.Api.Infrastructure.Data.Context;
+using System.Globalization;
 using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
@@ -18,6 +19,10 @@ using Scalar.AspNetCore;
 using SicMobile.Api.Common;
 using SicMobile.Api.Common.Exceptions;
 using SicMobile.Api.Application.Services;
+
+// Números e datas são lidos do mesmo jeito em qualquer servidor. Em um Windows em português, a latitude
+// "-23.55052" do formulário de envio da foto seria lida como -2355052, porque lá o ponto separa milhares.
+CultureInfo.CurrentCulture = CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -178,7 +183,9 @@ builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddScoped<ProjetoService>();
 builder.Services.AddScoped<ChecklistService>();
 builder.Services.AddScoped<TarefaService>();
+builder.Services.AddScoped<UsuarioService>();
 builder.Services.AddSingleton<ArmazenamentoFotos>();
+builder.Services.AddSingleton<MarcaDaguaService>();
 
 // ─── Pipeline HTTP ───────────────────────────────────────────────────────────
 var app = builder.Build();

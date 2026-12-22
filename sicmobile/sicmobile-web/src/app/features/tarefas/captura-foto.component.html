@@ -1,0 +1,80 @@
+@if (foto(); as f) {
+  <img class="foto" [src]="f.previa" alt="Prévia da foto" />
+  <div class="acoes">
+    <button type="button" class="principal" [disabled]="enviando()" (click)="enviar(f)">
+      {{ enviando() ? 'Enviando...' : 'Enviar foto' }}
+    </button>
+    <button type="button" [disabled]="enviando()" (click)="descartarFoto()">Tirar outra</button>
+    <button type="button" [disabled]="enviando()" (click)="cancelada.emit()">Cancelar</button>
+  </div>
+} @else {
+  @if (camera(); as c) {
+    <div class="visor">
+      <video #video [srcObject]="c" [muted]="true" autoplay playsinline></video>
+      <div class="moldura"><span>Centralize dentro da moldura</span></div>
+    </div>
+    <div class="acoes">
+      <button
+        type="button"
+        class="principal"
+        [disabled]="!podeFotografar()"
+        (click)="fotografar(video)"
+      >
+        Fotografar
+      </button>
+      <button type="button" (click)="cancelada.emit()">Cancelar</button>
+    </div>
+  } @else {
+    @if (erroCamera()) {
+      <p class="erro" role="alert">{{ erroCamera() }}</p>
+    } @else {
+      <p>Abrindo a câmera...</p>
+    }
+    <div class="acoes">
+      @if (erroCamera()) {
+        <button type="button" (click)="abrirCamera()">Tentar a câmera de novo</button>
+      }
+      <button type="button" (click)="cancelada.emit()">Cancelar</button>
+    </div>
+  }
+  @if (erroCaptura()) {
+    <p class="erro" role="alert">{{ erroCaptura() }}</p>
+  }
+
+  @if (erroLocalizacao()) {
+    <p class="erro" role="alert">
+      {{ erroLocalizacao() }} A foto só pode ser tirada com a localização, que vai na marca d'água.
+    </p>
+    <div class="acoes">
+      <button type="button" (click)="obterLocalizacao()">Tentar a localização de novo</button>
+    </div>
+  } @else if (localizacao(); as l) {
+    <p>Localização: {{ l.latitude.toFixed(6) }}, {{ l.longitude.toFixed(6) }}</p>
+  } @else {
+    <p>Obtendo a localização...</p>
+  }
+
+  @if (modoTeste) {
+    <div class="teste">
+      <strong>Teste no ambiente local</strong>
+      <div class="acoes">
+        <button type="button" (click)="usarLocalizacaoTeste()">
+          Usar localização de teste (Praça da Sé)
+        </button>
+      </div>
+      <label>
+        Usar uma foto do computador
+        <input
+          #arquivo
+          type="file"
+          accept="image/jpeg,image/png"
+          [disabled]="!localizacao()"
+          (change)="escolherArquivoTeste(arquivo)"
+        />
+      </label>
+      @if (!localizacao()) {
+        <small>Primeiro defina a localização.</small>
+      }
+    </div>
+  }
+}

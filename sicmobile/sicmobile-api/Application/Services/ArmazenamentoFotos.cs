@@ -8,13 +8,10 @@ public class ArmazenamentoFotos(IConfiguration configuracao, IWebHostEnvironment
         configuracao["Uploads:PastaFotos"] is { Length: > 0 } pasta ? pasta : Path.Combine("App_Data", "fotos"),
         ambiente.ContentRootPath);
 
-    /// Devolve a extensão conforme o conteúdo real do arquivo, ou null se não for JPEG nem PNG.
-    public static string? IdentificarExtensao(ReadOnlySpan<byte> conteudo)
-    {
-        if (conteudo.StartsWith((ReadOnlySpan<byte>)[0xFF, 0xD8, 0xFF])) return ".jpg";
-        if (conteudo.StartsWith((ReadOnlySpan<byte>)[0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])) return ".png";
-        return null;
-    }
+    /// Confere o conteúdo real do arquivo, não a extensão nem o tipo informado pelo cliente.
+    public static bool EhJpegOuPng(ReadOnlySpan<byte> conteudo) =>
+        conteudo.StartsWith((ReadOnlySpan<byte>)[0xFF, 0xD8, 0xFF])
+        || conteudo.StartsWith((ReadOnlySpan<byte>)[0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
 
     public async Task SalvarAsync(string caminhoRelativo, byte[] conteudo, CancellationToken ct)
     {

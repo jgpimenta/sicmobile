@@ -1,0 +1,133 @@
+<main class="pagina">
+  @if (carregando()) {
+    <p>Carregando...</p>
+  } @else if (erroCarga()) {
+    <p class="erro" role="alert">{{ erroCarga() }}</p>
+    <button type="button" (click)="carregar()">Tentar de novo</button>
+  } @else if (criado(); as c) {
+    <h1>Checklist criado</h1>
+    <dl>
+      <dt>Código</dt>
+      <dd>{{ c.codigo }}</dd>
+      <dt>Nome</dt>
+      <dd>{{ c.nome }}</dd>
+      <dt>Data de entrega</dt>
+      <dd>{{ c.dataEntrega | date: 'dd/MM/yyyy' }}</dd>
+      <dt>Executores</dt>
+      <dd>
+        @for (e of c.executores; track e.usuarioId) {
+          <div>{{ e.nome }}</div>
+        }
+      </dd>
+      <dt>Itens a fotografar</dt>
+      <dd>
+        <ol>
+          @for (i of c.itens; track i.id) {
+            <li>{{ i.pergunta }} ({{ i.grupo === 'Critico' ? 'crítico' : 'não crítico' }})</li>
+          }
+        </ol>
+      </dd>
+    </dl>
+    <button type="button" class="principal" (click)="criarOutro()">Criar outro checklist</button>
+  } @else {
+    <h1>Criar checklist</h1>
+
+    <form [formGroup]="form" (ngSubmit)="salvar()" [class.tentou]="tentouSalvar()">
+      <label class="campo">
+        Projeto
+        <select formControlName="projetoId">
+          <option value="" disabled>Selecione</option>
+          @if (mostrarFicticioACriar()) {
+            <option [value]="ficticioACriar">{{ tituloFicticio }}</option>
+          }
+          @for (p of projetos(); track p.id) {
+            <option [value]="p.id">{{ p.numeroSicmobile }} - {{ p.objeto }} ({{ p.numeroProcesso }})</option>
+          }
+        </select>
+      </label>
+
+      <label class="campo">
+        Nome do checklist
+        <input type="text" formControlName="nome" maxlength="200" />
+      </label>
+
+      <label class="campo curto">
+        Data de entrega
+        <input
+          type="date"
+          formControlName="dataEntrega"
+          [min]="hoje"
+          [class.invalido]="tentouSalvar() && dataInvalida()"
+        />
+      </label>
+      @if (tentouSalvar() && dataInvalida()) {
+        <p class="erro">Informe uma data de hoje em diante.</p>
+      }
+
+      <fieldset formArrayName="itens">
+        <legend>Itens a fotografar (objetos ou lugares)</legend>
+        @for (item of form.controls.itens.controls; track item; let i = $index) {
+          <div class="item" [formGroupName]="i">
+            <input
+              type="text"
+              formControlName="pergunta"
+              maxlength="1000"
+              placeholder="Ex.: Entrada da quadra"
+              [attr.aria-label]="'Item ' + (i + 1)"
+            />
+            <select formControlName="grupo" [attr.aria-label]="'Grupo do item ' + (i + 1)">
+              <option value="NaoCritico">Não crítico</option>
+              <option value="Critico">Crítico</option>
+            </select>
+            <button
+              type="button"
+              (click)="removerItem(i)"
+              [disabled]="form.controls.itens.length === 1"
+              [attr.aria-label]="'Remover item ' + (i + 1)"
+            >
+              Remover
+            </button>
+          </div>
+        }
+        <button type="button" (click)="adicionarItem()">Adicionar item</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>Executores ({{ selecionados().size }} selecionados)</legend>
+        <input
+          #campoBusca
+          type="search"
+          placeholder="Buscar por nome ou e-mail"
+          aria-label="Buscar executor"
+          [value]="busca()"
+          (input)="busca.set(campoBusca.value)"
+          (keydown.enter)="$event.preventDefault()"
+        />
+        <div class="executores">
+          @for (u of usuariosFiltrados(); track u.id) {
+            <label>
+              <input
+                type="checkbox"
+                [checked]="selecionados().has(u.id)"
+                (change)="alternarExecutor(u.id)"
+              />
+              <span>{{ u.nome }} <small>{{ u.email }}</small></span>
+            </label>
+          } @empty {
+            <p>Nenhum usuário encontrado.</p>
+          }
+        </div>
+        @if (tentouSalvar() && selecionados().size === 0) {
+          <p class="erro">Escolha pelo menos um executor.</p>
+        }
+      </fieldset>
+
+      @if (erroSalvar()) {
+        <p class="erro" role="alert">{{ erroSalvar() }}</p>
+      }
+      <button type="submit" class="principal" [disabled]="salvando()">
+        {{ salvando() ? 'Salvando...' : 'Criar checklist' }}
+      </button>
+    </form>
+  }
+</main>

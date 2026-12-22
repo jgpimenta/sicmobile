@@ -1,0 +1,140 @@
+<main class="pagina">
+  <a routerLink="/avaliacoes">Voltar para avaliar envios</a>
+  @if (erroCarga()) {
+    <p class="erro" role="alert">{{ erroCarga() }}</p>
+    <button type="button" (click)="carregar()">Tentar de novo</button>
+  } @else if (checklist(); as c) {
+    <h1>{{ c.nome }}</h1>
+    <p>
+      Código {{ c.codigo }}
+      @if (c.dataEntrega) {
+        · Entrega: {{ c.dataEntrega | date: 'dd/MM/yyyy' }}
+      }
+      · {{ aprovadas() }} de {{ c.itens.length }} tarefas aprovadas
+    </p>
+
+    <ul class="lista">
+      @for (item of c.itens; track item.id) {
+        <li class="cartao">
+          <strong>{{ item.pergunta }}</strong>
+          @if (item.grupo === 'Critico') {
+            <small> (crítico)</small>
+          }
+
+          @switch (item.situacao) {
+            @case ('Pendente') {
+              @if (item.motivoReprovacao) {
+                <p>Recusada, aguardando novo envio. Motivo: {{ item.motivoReprovacao }}</p>
+              } @else {
+                <p>Aguardando o envio do executor</p>
+              }
+            }
+            @case ('Concluida') {
+              <p>Aguardando sua avaliação</p>
+            }
+            @case ('Validada') {
+              <p>Aprovada</p>
+            }
+          }
+
+          @if (item.execucao; as e) {
+            <p>Enviado por {{ e.nomeExecutor }}</p>
+            @if (e.resultado === 'NaoFoiPossivelExecutar') {
+              <p>Não foi possível executar: {{ e.justificativa }}</p>
+            }
+            @for (foto of e.fotos; track foto.id) {
+              @defer (on viewport) {
+                <app-foto-tarefa
+                  [checklistId]="c.id"
+                  [itemId]="item.id"
+                  [fotoId]="foto.id"
+                  [descricao]="'Foto de ' + item.pergunta"
+                />
+              } @placeholder {
+                <p>Carregando a foto...</p>
+              }
+            }
+          }
+
+          @if (item.situacao === 'Concluida') {
+            @if (recusandoId() === item.id) {
+              <label class="justificativa">
+                Por que você está recusando?
+                <textarea rows="4" maxlength="1000" [formControl]="motivo"></textarea>
+              </label>
+              <p>A tarefa volta para o executor com esse motivo, e ele poderá enviar outra foto.</p>
+              <div class="acoes">
+                <button
+                  type="button"
+                  class="principal"
+                  [disabled]="enviando()"
+                  (click)="recusar(item)"
+                >
+                  {{ enviando() ? 'Enviando...' : 'Confirmar recusa' }}
+                </button>
+                <button type="button" [disabled]="enviando()" (click)="cancelarRecusa()">
+                  Cancelar
+                </button>
+              </div>
+            } @else {
+              <div class="acoes">
+                <button
+                  type="button"
+                  class="principal"
+                  [disabled]="enviando()"
+                  (click)="aprovar(item)"
+                >
+                  Aprovar
+                </button>
+                <button type="button" [disabled]="enviando()" (click)="abrirRecusa(item)">
+                  Recusar
+                </button>
+              </div>
+            }
+          }
+
+          @if (erro(); as e) {
+            @if (e.itemId === item.id) {
+              <p class="erro" role="alert">{{ e.mensagem }}</p>
+            }
+          }
+        </li>
+      }
+    </ul>
+
+    @if (c.situacao === 'Validado') {
+      <p><strong>Checklist finalizado.</strong></p>
+    } @else if (confirmandoFinalizacao()) {
+      <p>Depois de finalizado, o checklist não pode mais ser alterado. Deseja finalizar?</p>
+      <div class="acoes">
+        <button type="button" class="principal" [disabled]="enviando()" (click)="finalizar()">
+          {{ enviando() ? 'Finalizando...' : 'Sim, finalizar' }}
+        </button>
+        <button
+          type="button"
+          [disabled]="enviando()"
+          (click)="confirmandoFinalizacao.set(false)"
+        >
+          Cancelar
+        </button>
+      </div>
+    } @else {
+      <button
+        type="button"
+        class="principal"
+        [disabled]="!podeFinalizar()"
+        (click)="confirmandoFinalizacao.set(true)"
+      >
+        Finalizar checklist
+      </button>
+      @if (!podeFinalizar()) {
+        <p>Para finalizar, todas as tarefas precisam estar aprovadas.</p>
+      }
+    }
+    @if (erroFinalizacao()) {
+      <p class="erro" role="alert">{{ erroFinalizacao() }}</p>
+    }
+  } @else {
+    <p>Carregando...</p>
+  }
+</main>

@@ -11,9 +11,9 @@ namespace SicMobile.Api.Application.Services;
 
 /// Execução (pelos executores) e validação (pelo criador) de cada tarefa do checklist.
 /// Pendente -> Concluida -> Validada; se o criador reprovar, volta de Concluida para Pendente.
-public class TarefaService(SicMobileDbContext db, IAccessScopeProvider escopo, ArmazenamentoFotos fotos)
+public class TarefaService(SicMobileDbContext db, IAccessScopeProvider escopo, ArmazenamentoFotos fotos, MarcaDaguaService marcaDagua)
 {
-    /// Recebe a foto e conclui a tarefa. Vale a primeira que chegar: se dois executores enviarem
+    /// Recebe a foto, estampa a marca d'água e conclui a tarefa. Vale a primeira que chegar: se dois executores enviarem
     /// ao mesmo tempo, a versão do item (rowversion) faz a segunda gravação falhar com 409.
     public async Task<ItemChecklistDto> EnviarFotoAsync(Guid checklistId, Guid itemId, EnviarFotoDto dto, CancellationToken ct)
     {
@@ -24,11 +24,19 @@ public class TarefaService(SicMobileDbContext db, IAccessScopeProvider escopo, A
 
         using var memoria = new MemoryStream();
         await dto.Arquivo!.CopyToAsync(memoria, ct);
-        var conteudo = memoria.ToArray();
-        var extensao = ArmazenamentoFotos.IdentificarExtensao(conteudo)
-                       ?? throw new ValidacaoException("Envie a foto em JPEG ou PNG.");
+        var original = memoria.ToArray();
+        if (!ArmazenamentoFotos.EhJpegOuPng(original))
+            throw new ValidacaoException("Envie a foto em JPEG ou PNG.");
+
+        var usuarioId = escopo.UsuarioId;
+        var cpf = await db.Usuarios.Where(u => u.Id == usuarioId).Select(u => u.Cpf).FirstAsync(ct);
+        var codigo = await db.Checklists.Where(c => c.Id == checklistId).Select(c => c.Codigo).FirstAsync(ct);
 
         var agora = DateTime.UtcNow;   // a hora da foto é a do servidor, não a do celular
+        // Só a versão estampada é guardada, e o hash é dela: é o arquivo que serve de evidência.
+        var conteudo = marcaDagua.Estampar(original,
+            new DadosMarcaDagua(dto.Latitude!.Value, dto.Longitude!.Value, agora, cpf, codigo));
+
         var foto = new FotoEvidencia
         {
             ClientId = clientId,
@@ -37,7 +45,7 @@ public class TarefaService(SicMobileDbContext db, IAccessScopeProvider escopo, A
             DtHoraUtc = agora,
             HashSha256 = Convert.ToHexStringLower(SHA256.HashData(conteudo))
         };
-        foto.CaminhoArquivo = $"{checklistId}/{foto.Id}{extensao}";
+        foto.CaminhoArquivo = $"{checklistId}/{foto.Id}.jpg";
 
         var execucao = NovaExecucao(itemId, clientId, ResultadoExecucao.FotoEnviada, agora);
         execucao.Observacao = dto.Observacao?.Trim();

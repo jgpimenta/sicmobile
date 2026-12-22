@@ -1,0 +1,100 @@
+<main class="pagina">
+  <a routerLink="/tarefas">Voltar para minhas tarefas</a>
+  @if (erroCarga()) {
+    <p class="erro" role="alert">{{ erroCarga() }}</p>
+    <button type="button" (click)="carregar()">Tentar de novo</button>
+  } @else if (checklist(); as c) {
+    <h1>{{ c.nome }}</h1>
+    <p>
+      Código {{ c.codigo }}
+      @if (c.dataEntrega) {
+        · Entrega: {{ c.dataEntrega | date: 'dd/MM/yyyy' }}
+      }
+      · {{ concluidas() }} de {{ c.itens.length }} tarefas concluídas
+    </p>
+
+    <ul class="lista">
+      @for (item of c.itens; track item.id) {
+        <li class="cartao">
+          <strong>{{ item.pergunta }}</strong>
+          @if (item.grupo === 'Critico') {
+            <small> (crítico)</small>
+          }
+
+          @if (item.situacao === 'Pendente') {
+            <p>Pendente</p>
+            @if (item.motivoReprovacao) {
+              <p class="erro">Recusada: {{ item.motivoReprovacao }}</p>
+            }
+
+            @if (aberta()?.itemId !== item.id) {
+              <div class="acoes">
+                <button
+                  type="button"
+                  class="principal"
+                  [disabled]="enviando()"
+                  (click)="abrir(item.id, 'foto')"
+                >
+                  Tirar foto
+                </button>
+                <button
+                  type="button"
+                  [disabled]="enviando()"
+                  (click)="abrir(item.id, 'justificativa')"
+                >
+                  Não foi possível executar
+                </button>
+              </div>
+            } @else if (aberta()?.modo === 'foto') {
+              <app-captura-foto
+                [enviando]="enviando()"
+                (confirmada)="enviarFoto(item, $event)"
+                (cancelada)="fechar()"
+              />
+            } @else {
+              <label class="justificativa">
+                Por que não foi possível executar?
+                <textarea rows="4" maxlength="2000" [formControl]="justificativa"></textarea>
+              </label>
+              <div class="acoes">
+                <button
+                  type="button"
+                  class="principal"
+                  [disabled]="enviando()"
+                  (click)="enviarJustificativa(item)"
+                >
+                  {{ enviando() ? 'Enviando...' : 'Enviar justificativa' }}
+                </button>
+                <button type="button" [disabled]="enviando()" (click)="fechar()">Cancelar</button>
+              </div>
+            }
+          } @else {
+            <p>
+              {{ item.situacao === 'Validada' ? 'Aprovada' : 'Concluída, aguardando avaliação' }}
+              @if (item.execucao; as e) {
+                · {{ e.nomeExecutor }}
+              }
+            </p>
+            @if (item.execucao?.resultado === 'NaoFoiPossivelExecutar') {
+              <p>Não foi possível executar: {{ item.execucao?.justificativa }}</p>
+            } @else if (fotos()[item.id]; as url) {
+              <img class="foto" [src]="url" [alt]="'Foto de ' + item.pergunta" />
+            } @else if (item.execucao?.fotos?.length) {
+              <div class="acoes">
+                <button type="button" (click)="verFoto(item)">Ver foto</button>
+              </div>
+            }
+          }
+
+          @if (erro(); as e) {
+            @if (e.itemId === item.id) {
+              <p class="erro" role="alert">{{ e.mensagem }}</p>
+            }
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <p>Carregando...</p>
+  }
+</main>

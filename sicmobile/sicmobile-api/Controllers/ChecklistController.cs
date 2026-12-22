@@ -23,6 +23,12 @@ public class ChecklistController(ChecklistService checklists) : ControllerBase
     public async Task<ActionResult<List<ChecklistResumoDto>>> Meus(CancellationToken ct)
         => Ok(await checklists.ListarAtribuidosAsync(ct));
 
+    /// Checklists criados pelo usuário logado (tela de avaliação dos envios).
+    [HttpGet("criados")]
+    [Authorize(Policy = Policies.GestaoOuAdmin)]
+    public async Task<ActionResult<List<ChecklistResumoDto>>> Criados(CancellationToken ct)
+        => Ok(await checklists.ListarCriadosAsync(ct));
+
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<ChecklistDto>> Obter(Guid id, CancellationToken ct)
         => Ok(await checklists.ObterAsync(id, ct));

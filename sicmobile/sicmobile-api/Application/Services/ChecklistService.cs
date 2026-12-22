@@ -31,6 +31,18 @@ public class ChecklistService(SicMobileDbContext db, IAccessScopeProvider escopo
             .ToListAsync(ct);
     }
 
+    /// Checklists criados pelo usuário logado, que é quem avalia os envios. Os já finalizados ficam por último.
+    public async Task<List<ChecklistResumoDto>> ListarCriadosAsync(CancellationToken ct)
+    {
+        var usuarioId = escopo.UsuarioId;
+        return await db.Checklists.AsNoTracking()
+            .VisiveisPara(escopo)
+            .Where(c => c.CriadoPorId == usuarioId)
+            .OrderBy(c => c.Situacao).ThenBy(c => c.DataEntrega)
+            .ParaResumo()
+            .ToListAsync(ct);
+    }
+
     public async Task<ChecklistDto> ObterAsync(Guid id, CancellationToken ct)
     {
         var checklist = await db.Checklists.AsNoTracking()
