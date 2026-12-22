@@ -69,7 +69,7 @@ public sealed class GovBrAutenticacaoService(
         if (nivel is null || Array.IndexOf(Niveis, nivel) < Array.IndexOf(Niveis, gov.SeloMinimo))
         {
             logger.LogWarning("Login negado: selo Gov.br insuficiente (encontrado: {Nivel}).", nivel ?? "nenhum");
-            throw new UnauthorizedAccessException("Selo Gov.br insuficiente para acessar o SICMOBILE.");
+            throw new UnauthorizedAccessException("Selo Gov.br insuficiente para acessar o SIC-MOBILE.");
         }
 
         // 4. Só entra quem já foi cadastrado. Não cria usuário automaticamente.

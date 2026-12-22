@@ -5,7 +5,7 @@ import { AuthService } from '../../core/auth/auth.service';
   selector: 'app-login',
   template: `
     <main class="centro">
-      <h1>SICGEO</h1>
+      <h1>SIC-MOBILE</h1>
       <p>Acesse com sua conta gov.br</p>
       <button (click)="entrar()" [disabled]="carregando()">Entrar com Gov.br</button>
       @if (erro()) {

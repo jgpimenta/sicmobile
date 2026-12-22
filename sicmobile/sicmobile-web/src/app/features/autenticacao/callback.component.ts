@@ -42,7 +42,7 @@ export class CallbackComponent implements OnInit {
 function mensagemDeErro(e: unknown): string {
   if (e instanceof HttpErrorResponse) {
     if (e.status === 403) {
-      return 'Seu CPF não está cadastrado no SICGEO. Procure a Secretaria de Esportes.';
+      return 'Seu CPF não está cadastrado no SIC-MOBILE. Procure a Secretaria de Esportes.';
     }
     if (e.status === 401) {
       return 'Não foi possível validar seu acesso no Gov.br (selo ou token).';

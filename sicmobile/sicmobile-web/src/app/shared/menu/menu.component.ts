@@ -7,7 +7,7 @@ import { AuthService } from '../../core/auth/auth.service';
   imports: [RouterLink, RouterLinkActive],
   template: `
     <nav class="menu">
-      <strong>SICMOBILE</strong>
+      <strong>SIC-MOBILE</strong>
       <a routerLink="/" routerLinkActive="ativo" [routerLinkActiveOptions]="{ exact: true }">Início</a>
       <a routerLink="/tarefas" routerLinkActive="ativo">Minhas tarefas</a>
       @if (auth.ehGestao()) {

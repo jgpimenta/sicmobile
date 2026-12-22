@@ -23,7 +23,7 @@ public class AutenticacaoController(GovBrAutenticacaoService govBr) : Controller
         {
             return StatusCode(StatusCodes.Status403Forbidden, new
             {
-                mensagem = "Seu CPF não está cadastrado no SICMOBILE. Procure a Secretaria de Esportes."
+                mensagem = "Seu CPF não está cadastrado no SIC-MOBILE. Procure a Secretaria de Esportes."
             });
         }
 
