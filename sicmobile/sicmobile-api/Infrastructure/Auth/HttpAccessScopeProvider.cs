@@ -21,14 +21,4 @@ public sealed class HttpAccessScopeProvider(IHttpContextAccessor accessor) : IAc
                 : throw new UnauthorizedAccessException("Perfil ausente ou inválido no token.");
         }
     }
-
-    public IReadOnlyCollection<Guid> EntidadesPermitidas =>
-        Usuario.FindAll(SicMobileClaims.EntidadeId)
-               .Select(c => Guid.TryParse(c.Value, out var id) ? id : Guid.Empty)
-               .Where(id => id != Guid.Empty)
-               .ToList();
-
-    public bool PodeAcessarEntidade(Guid entidadeId) =>
-        Perfil is PerfilUsuario.Admin or PerfilUsuario.Gestao
-        || EntidadesPermitidas.Contains(entidadeId);
 }

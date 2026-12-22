@@ -83,7 +83,7 @@ builder.Services
     {
         var jwt = jwtOptions.Value;
 
-        bearer.MapInboundClaims = false; // mantém "sub", "perfil" e "entidade_id" como estão
+        bearer.MapInboundClaims = false; // mantém "sub" e "perfil" como estão
         bearer.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
@@ -177,7 +177,8 @@ builder.Services.AddScoped<JwtTokenService>();
 // ---------- Serviços da aplicação ----------
 builder.Services.AddScoped<ProjetoService>();
 builder.Services.AddScoped<ChecklistService>();
-builder.Services.AddScoped<VistoriaService>();
+builder.Services.AddScoped<TarefaService>();
+builder.Services.AddSingleton<ArmazenamentoFotos>();
 
 // ─── Pipeline HTTP ───────────────────────────────────────────────────────────
 var app = builder.Build();
@@ -193,6 +194,8 @@ app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
         UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Não autenticado ou sem permissão."),
         // Erros esperados (404, 400, 403, 409, 422): a mensagem é escrita para o usuário.
         AppException appEx => (appEx.StatusCode, appEx.Message),
+        // Outra pessoa alterou o mesmo registro entre a leitura e a gravação (rowversion).
+        DbUpdateConcurrencyException => (StatusCodes.Status409Conflict, "Este registro acabou de ser alterado por outra pessoa. Atualize e tente de novo."),
         _ => (StatusCodes.Status500InternalServerError, "Ocorreu um erro inesperado.")
     };
 

@@ -88,14 +88,9 @@ public sealed class GovBrAutenticacaoService(
         usuario.Telefone = claims.FindFirst("phone_number")?.Value ?? usuario.Telefone;
         usuario.DtAtualizacao = DateTime.UtcNow;
 
-        var entidades = await db.VinculosEntidadeUsuario
-            .Where(v => v.UsuarioId == usuario.Id && v.Ativo)
-            .Select(v => v.EntidadeId)
-            .ToListAsync(ct);
-
         await db.SaveChangesAsync(ct);
 
-        return new GovBrLoginResultado(jwt.GerarToken(usuario, entidades), idToken, usuario.Nome, usuario.Perfil);
+        return new GovBrLoginResultado(jwt.GerarToken(usuario), idToken, usuario.Nome, usuario.Perfil);
     }
 
     private async Task<(string IdToken, string AccessToken)> TrocarCodigoAsync(

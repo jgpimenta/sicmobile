@@ -2,6 +2,8 @@
 
 namespace SicMobile.Api.Domain.Entities;
 
+/// LEGADO: desde a v4.0 as execuções pertencem direto ao item do checklist e a API não usa mais esta
+/// entidade. A tabela continua só para não apagar dados já gravados.
 /// Uma visita de fiscalização: quem foi, quando, a qual projeto/instalação e com qual checklist.
 /// As respostas do checklist (RespostaVistoria) pertencem a uma Vistoria.
 public class Vistoria : BaseEntity

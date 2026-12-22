@@ -10,5 +10,4 @@ public class Usuario : BaseEntity
     public string Email { get; set; } = string.Empty;
     public string? Telefone { get; set; }
     public PerfilUsuario Perfil { get; set; } = PerfilUsuario.Usuario;
-    public ICollection<VinculoEntidadeUsuario> Vinculos { get; set; } = new List<VinculoEntidadeUsuario>();
 }

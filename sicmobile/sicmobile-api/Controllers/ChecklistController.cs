@@ -6,8 +6,8 @@ using SicMobile.Api.Infrastructure.Auth;
 
 namespace SicMobile.Api.Controllers;
 
-/// Checklists de um projeto e seus itens. Consultar: qualquer usuário com acesso ao projeto.
-/// Criar e editar: perfis Admin e Gestao.
+/// Checklists de um projeto e seus itens. Consultar: Admin, Gestao e os executores designados.
+/// Criar e editar: Admin e Gestao. Validar a finalização: só quem criou o checklist.
 [ApiController]
 [Route("api/[controller]")]
 [Authorize]
@@ -17,6 +17,11 @@ public class ChecklistController(ChecklistService checklists) : ControllerBase
     [HttpGet]
     public async Task<ActionResult<List<ChecklistResumoDto>>> Listar([FromQuery] Guid projetoId, CancellationToken ct)
         => Ok(await checklists.ListarPorProjetoAsync(projetoId, ct));
+
+    /// Checklists em andamento atribuídos ao usuário logado (tela inicial do app).
+    [HttpGet("meus")]
+    public async Task<ActionResult<List<ChecklistResumoDto>>> Meus(CancellationToken ct)
+        => Ok(await checklists.ListarAtribuidosAsync(ct));
 
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<ChecklistDto>> Obter(Guid id, CancellationToken ct)
@@ -29,6 +34,17 @@ public class ChecklistController(ChecklistService checklists) : ControllerBase
         var criado = await checklists.CriarAsync(dto, ct);
         return CreatedAtAction(nameof(Obter), new { id = criado.Id }, criado);
     }
+
+    /// Altera nome, data de entrega e executores.
+    [HttpPut("{id:guid}")]
+    [Authorize(Policy = Policies.GestaoOuAdmin)]
+    public async Task<ActionResult<ChecklistDto>> Atualizar(Guid id, [FromBody] AtualizarChecklistDto dto, CancellationToken ct)
+        => Ok(await checklists.AtualizarAsync(id, dto, ct));
+
+    [HttpPost("{id:guid}/validar-finalizacao")]
+    [Authorize(Policy = Policies.GestaoOuAdmin)]
+    public async Task<ActionResult<ChecklistDto>> ValidarFinalizacao(Guid id, CancellationToken ct)
+        => Ok(await checklists.ValidarFinalizacaoAsync(id, ct));
 
     [HttpPost("{id:guid}/itens")]
     [Authorize(Policy = Policies.GestaoOuAdmin)]

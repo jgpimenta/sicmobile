@@ -30,6 +30,26 @@ public enum GrupoItemChecklist
     NaoCritico = 2 
 }
 
+public enum SituacaoChecklist
+{
+    EmAndamento = 1,
+    Validado = 2      // o criador validou a finalização
+}
+
+public enum SituacaoItem
+{
+    Pendente = 1,
+    Concluida = 2,    // executada, aguardando o criador
+    Validada = 3
+}
+
+public enum ResultadoExecucao
+{
+    FotoEnviada = 1,
+    NaoFoiPossivelExecutar = 2
+}
+
+// Legado: respostas anteriores à v4.0.
 public enum ValorResposta 
 { 
     NaoRespondido = 0, 

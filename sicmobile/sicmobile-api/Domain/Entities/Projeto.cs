@@ -4,10 +4,9 @@ namespace SicMobile.Api.Domain.Entities;
 
 public class Projeto : BaseEntity
 {
-    public Guid EntidadeId { get; set; }
-    public Entidade Entidade { get; set; } = null!;
-    public string NumeroProcesso { get; set; } = string.Empty;
-    public string Objeto { get; set; } = string.Empty;
+    public int NumeroSicmobile { get; set; }                // sequencial, gerado pelo banco
+    public string NumeroProcesso { get; set; } = string.Empty;   // identificador do projeto
+    public string Objeto { get; set; } = string.Empty;      // título
     public StatusProjeto Status { get; set; } = StatusProjeto.Rascunho;
     public DateTime? DtPrevistaInicio { get; set; }
     public DateTime? DtPrevistaFim { get; set; }

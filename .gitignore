@@ -34,3 +34,6 @@ bin/
 obj/
 .vs/
 logs/
+
+# Fotos enviadas à API em desenvolvimento
+App_Data/

@@ -10,8 +10,8 @@ namespace SicMobile.Api.Infrastructure.Auth;
 public sealed class JwtTokenService(IOptions<JwtOptions> options)
 {
     /// Emite o token próprio do SICMOBILE, assinado com Jwt:SigningKey.
-    /// Os claims "perfil" e "entidade_id" são lidos por HttpAccessScopeProvider.
-    public string GerarToken(Usuario usuario, IEnumerable<Guid> entidades)
+    /// O claim "perfil" é lido por HttpAccessScopeProvider.
+    public string GerarToken(Usuario usuario)
     {
         var jwt = options.Value;
         var agora = DateTime.UtcNow;
@@ -24,8 +24,6 @@ public sealed class JwtTokenService(IOptions<JwtOptions> options)
             new("email", usuario.Email),
             new(SicMobileClaims.Perfil, usuario.Perfil.ToString())
         };
-
-        claims.AddRange(entidades.Select(id => new Claim(SicMobileClaims.EntidadeId, id.ToString())));
 
         var chave = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.SigningKey));
 

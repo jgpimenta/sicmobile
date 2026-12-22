@@ -1,12 +1,12 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using SicMobile.Api.Domain.Entities;
+using SicMobile.Api.Domain.Enums;
 
 namespace SicMobile.Api.Application.DTOs;
 
-/// Corpo do POST /api/projeto. Usar um DTO evita que o [ApiController] exija a navegação
-/// "Entidade" (não anulável na entidade Projeto) e impede o cliente de definir Id, Status etc.
+/// Corpo do POST /api/projeto. NumeroProcesso é o identificador do projeto e Objeto é o título.
+/// O número sicmobile é gerado pelo banco; Id, Status etc. não podem ser definidos pelo cliente.
 public sealed record CriarProjetoDto(
-    [Required] Guid EntidadeId,
     [Required, MaxLength(100)] string NumeroProcesso,
     [Required] string Objeto,
     DateTime? DtPrevistaInicio,
@@ -14,9 +14,9 @@ public sealed record CriarProjetoDto(
 {
     public Projeto ParaEntidade() => new()
     {
-        EntidadeId = EntidadeId,
         NumeroProcesso = NumeroProcesso.Trim(),
         Objeto = Objeto.Trim(),
+        Status = StatusProjeto.Ativo,
         DtPrevistaInicio = DtPrevistaInicio,
         DtPrevistaFim = DtPrevistaFim
     };
