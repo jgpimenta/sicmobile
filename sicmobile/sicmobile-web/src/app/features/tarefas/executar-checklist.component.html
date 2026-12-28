@@ -5,26 +5,45 @@
     <button type="button" (click)="carregar()">Tentar de novo</button>
   } @else if (checklist(); as c) {
     <h1>{{ c.nome }}</h1>
-    <p>
-      Código {{ c.codigo }}
+    <div class="cartao resumo">
+      <span>Código {{ c.codigo }}</span>
       @if (c.dataEntrega) {
-        · Entrega: {{ c.dataEntrega | date: 'dd/MM/yyyy' }}
+        <span class="entrega">
+          <app-icone nome="calendario" /> Entrega: {{ c.dataEntrega | date: 'dd/MM/yyyy' }}
+        </span>
       }
-      · {{ concluidas() }} de {{ c.itens.length }} tarefas concluídas
-    </p>
+      <span class="andamento">
+        {{ concluidas() }} de {{ c.itens.length }} tarefas concluídas
+        <span class="barra" [class.completa]="concluidas() === c.itens.length">
+          <span [style.width.%]="c.itens.length ? (concluidas() / c.itens.length) * 100 : 0"></span>
+        </span>
+      </span>
+    </div>
 
     <ul class="lista">
       @for (item of c.itens; track item.id) {
         <li class="cartao">
-          <strong>{{ item.pergunta }}</strong>
-          @if (item.grupo === 'Critico') {
-            <small> (crítico)</small>
-          }
+          <div class="topo">
+            <strong>
+              {{ item.pergunta }}
+              @if (item.grupo === 'Critico') {
+                <small>(crítico)</small>
+              }
+            </strong>
+            @if (item.situacao === 'Validada') {
+              <span class="etiqueta sucesso">Aprovada</span>
+            } @else if (item.situacao === 'Concluida') {
+              <span class="etiqueta info">Aguardando avaliação</span>
+            } @else if (item.motivoReprovacao) {
+              <span class="etiqueta negativa">Recusada</span>
+            } @else {
+              <span class="etiqueta aviso">Pendente</span>
+            }
+          </div>
 
           @if (item.situacao === 'Pendente') {
-            <p>Pendente</p>
             @if (item.motivoReprovacao) {
-              <p class="erro">Recusada: {{ item.motivoReprovacao }}</p>
+              <p>Motivo da recusa: {{ item.motivoReprovacao }}</p>
             }
 
             @if (aberta()?.itemId !== item.id) {
@@ -69,12 +88,9 @@
               </div>
             }
           } @else {
-            <p>
-              {{ item.situacao === 'Validada' ? 'Aprovada' : 'Concluída, aguardando avaliação' }}
-              @if (item.execucao; as e) {
-                · {{ e.nomeExecutor }}
-              }
-            </p>
+            @if (item.execucao; as e) {
+              <p>Enviado por {{ e.nomeExecutor }}</p>
+            }
             @if (item.execucao?.resultado === 'NaoFoiPossivelExecutar') {
               <p>Não foi possível executar: {{ item.execucao?.justificativa }}</p>
             } @else if (fotos()[item.id]; as url) {

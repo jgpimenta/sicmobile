@@ -8,12 +8,13 @@ import { AvaliacaoApiService } from '../../core/api/avaliacao-api.service';
 import { mensagemDeErroApi } from '../../core/api/mensagem-erro';
 import { Checklist, ItemChecklist } from '../../core/api/modelos';
 import { TarefaApiService } from '../../core/api/tarefa-api.service';
+import { IconeComponent } from '../../shared/icone/icone.component';
 import { FotoTarefaComponent } from './foto-tarefa.component';
 
 /** Quem criou o checklist aprova ou recusa cada envio e, com tudo aprovado, finaliza. */
 @Component({
   selector: 'app-avaliar-checklist',
-  imports: [DatePipe, RouterLink, ReactiveFormsModule, FotoTarefaComponent],
+  imports: [DatePipe, RouterLink, ReactiveFormsModule, IconeComponent, FotoTarefaComponent],
   templateUrl: './avaliar-checklist.component.html',
   styleUrl: '../tarefas/tarefas.css'
 })

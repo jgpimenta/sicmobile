@@ -1,28 +1,31 @@
-/* Visual provisório: o layout definitivo depende de reunião. */
-.pagina { max-width: 760px; margin: 0 auto; padding: 24px; }
-form { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
-.campo { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+form { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
+form, dl { max-width: 860px; }
+.painel, fieldset, dl {
+  width: 100%; min-width: 0; margin: 0; padding: 1.25rem;
+  background: var(--cor-superficie); border: 1px solid var(--cor-borda); border-radius: 4px;
+}
+.painel { display: flex; flex-direction: column; gap: 1rem; }
+/* Flutuar tira a legenda de cima da borda e a deixa como título do cartão. */
+legend { float: left; width: 100%; margin-bottom: 1rem; padding: 0; color: var(--cor-titulo); font-size: 1.125rem; font-weight: 600; }
+legend + * { clear: both; }
+.campo { display: flex; flex-direction: column; gap: 0.25rem; width: 100%; font-weight: 600; }
+.campo input, .campo select { width: 100%; font-weight: 400; }
 .curto { max-width: 220px; }
-input, select, button { box-sizing: border-box; padding: 8px 12px; font: inherit; }
-button { cursor: pointer; }
-button:disabled { cursor: default; }
-.principal { background: #1d4f3a; color: #fff; border: 0; border-radius: 4px; padding: 12px 24px; }
-.principal:disabled { opacity: 0.6; }
-
-fieldset { box-sizing: border-box; width: 100%; min-width: 0; border: 1px solid #ccc; border-radius: 4px; padding: 16px; }
 .item { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
 .item input { flex: 1 1 240px; min-width: 0; }
 input[type='search'] { width: 100%; }
 .executores { max-height: 240px; overflow-y: auto; margin-top: 8px; }
 .executores label { display: flex; gap: 8px; align-items: center; padding: 6px 0; }
 .executores span { overflow-wrap: anywhere; }
-small { color: #555; }
+small { color: var(--cor-suave); }
 
-dt { font-weight: bold; margin-top: 12px; }
+dl { margin-bottom: 1.25rem; }
+dt { color: var(--cor-titulo); font-weight: 600; }
+dd + dt { margin-top: 0.75rem; }
 dd { margin: 4px 0 0; overflow-wrap: anywhere; }
 ol { margin: 0; padding-left: 20px; }
 
-.erro { color: #b00020; margin: 0; }
+.erro { margin: 0; }
 .invalido,
 .tentou input.ng-invalid,
-.tentou select.ng-invalid { border: 1px solid #b00020; outline: 1px solid #b00020; }
+.tentou select.ng-invalid { border: 1px solid var(--cor-erro); outline: 1px solid var(--cor-erro); }

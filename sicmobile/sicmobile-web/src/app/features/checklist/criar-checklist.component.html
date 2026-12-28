@@ -33,36 +33,38 @@
     <h1>Criar checklist</h1>
 
     <form [formGroup]="form" (ngSubmit)="salvar()" [class.tentou]="tentouSalvar()">
-      <label class="campo">
-        Projeto
-        <select formControlName="projetoId">
-          <option value="" disabled>Selecione</option>
-          @if (mostrarFicticioACriar()) {
-            <option [value]="ficticioACriar">{{ tituloFicticio }}</option>
-          }
-          @for (p of projetos(); track p.id) {
-            <option [value]="p.id">{{ p.numeroSicmobile }} - {{ p.objeto }} ({{ p.numeroProcesso }})</option>
-          }
-        </select>
-      </label>
+      <div class="painel">
+        <label class="campo">
+          Projeto
+          <select formControlName="projetoId">
+            <option value="" disabled>Selecione</option>
+            @if (mostrarFicticioACriar()) {
+              <option [value]="ficticioACriar">{{ tituloFicticio }}</option>
+            }
+            @for (p of projetos(); track p.id) {
+              <option [value]="p.id">{{ p.numeroSicmobile }} - {{ p.objeto }} ({{ p.numeroProcesso }})</option>
+            }
+          </select>
+        </label>
 
-      <label class="campo">
-        Nome do checklist
-        <input type="text" formControlName="nome" maxlength="200" />
-      </label>
+        <label class="campo">
+          Nome do checklist
+          <input type="text" formControlName="nome" maxlength="200" />
+        </label>
 
-      <label class="campo curto">
-        Data de entrega
-        <input
-          type="date"
-          formControlName="dataEntrega"
-          [min]="hoje"
-          [class.invalido]="tentouSalvar() && dataInvalida()"
-        />
-      </label>
-      @if (tentouSalvar() && dataInvalida()) {
-        <p class="erro">Informe uma data de hoje em diante.</p>
-      }
+        <label class="campo curto">
+          Data de entrega
+          <input
+            type="date"
+            formControlName="dataEntrega"
+            [min]="hoje"
+            [class.invalido]="tentouSalvar() && dataInvalida()"
+          />
+        </label>
+        @if (tentouSalvar() && dataInvalida()) {
+          <p class="erro">Informe uma data de hoje em diante.</p>
+        }
+      </div>
 
       <fieldset formArrayName="itens">
         <legend>Itens a fotografar (objetos ou lugares)</legend>

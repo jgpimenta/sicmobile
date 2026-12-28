@@ -7,11 +7,12 @@ import { Observable, firstValueFrom } from 'rxjs';
 import { mensagemDeErroApi } from '../../core/api/mensagem-erro';
 import { Checklist, FotoCapturada, ItemChecklist } from '../../core/api/modelos';
 import { TarefaApiService } from '../../core/api/tarefa-api.service';
+import { IconeComponent } from '../../shared/icone/icone.component';
 import { CapturaFotoComponent } from './captura-foto.component';
 
 @Component({
   selector: 'app-executar-checklist',
-  imports: [DatePipe, RouterLink, ReactiveFormsModule, CapturaFotoComponent],
+  imports: [DatePipe, RouterLink, ReactiveFormsModule, IconeComponent, CapturaFotoComponent],
   templateUrl: './executar-checklist.component.html',
   styleUrl: './tarefas.css'
 })

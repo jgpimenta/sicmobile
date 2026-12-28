@@ -5,36 +5,44 @@
     <button type="button" (click)="carregar()">Tentar de novo</button>
   } @else if (checklist(); as c) {
     <h1>{{ c.nome }}</h1>
-    <p>
-      Código {{ c.codigo }}
+    <div class="cartao resumo">
+      <span>Código {{ c.codigo }}</span>
       @if (c.dataEntrega) {
-        · Entrega: {{ c.dataEntrega | date: 'dd/MM/yyyy' }}
+        <span class="entrega">
+          <app-icone nome="calendario" /> Entrega: {{ c.dataEntrega | date: 'dd/MM/yyyy' }}
+        </span>
       }
-      · {{ aprovadas() }} de {{ c.itens.length }} tarefas aprovadas
-    </p>
+      <span class="andamento">
+        {{ aprovadas() }} de {{ c.itens.length }} tarefas aprovadas
+        <span class="barra" [class.completa]="aprovadas() === c.itens.length">
+          <span [style.width.%]="c.itens.length ? (aprovadas() / c.itens.length) * 100 : 0"></span>
+        </span>
+      </span>
+    </div>
 
     <ul class="lista">
       @for (item of c.itens; track item.id) {
         <li class="cartao">
-          <strong>{{ item.pergunta }}</strong>
-          @if (item.grupo === 'Critico') {
-            <small> (crítico)</small>
-          }
-
-          @switch (item.situacao) {
-            @case ('Pendente') {
-              @if (item.motivoReprovacao) {
-                <p>Recusada, aguardando novo envio. Motivo: {{ item.motivoReprovacao }}</p>
-              } @else {
-                <p>Aguardando o envio do executor</p>
+          <div class="topo">
+            <strong>
+              {{ item.pergunta }}
+              @if (item.grupo === 'Critico') {
+                <small>(crítico)</small>
               }
+            </strong>
+            @if (item.situacao === 'Validada') {
+              <span class="etiqueta sucesso">Aprovada</span>
+            } @else if (item.situacao === 'Concluida') {
+              <span class="etiqueta aviso">Aguardando sua avaliação</span>
+            } @else if (item.motivoReprovacao) {
+              <span class="etiqueta negativa">Recusada</span>
+            } @else {
+              <span class="etiqueta info">Aguardando envio</span>
             }
-            @case ('Concluida') {
-              <p>Aguardando sua avaliação</p>
-            }
-            @case ('Validada') {
-              <p>Aprovada</p>
-            }
+          </div>
+
+          @if (item.situacao === 'Pendente' && item.motivoReprovacao) {
+            <p>Aguardando novo envio. Motivo da recusa: {{ item.motivoReprovacao }}</p>
           }
 
           @if (item.execucao; as e) {
@@ -103,7 +111,7 @@
     </ul>
 
     @if (c.situacao === 'Validado') {
-      <p><strong>Checklist finalizado.</strong></p>
+      <p><span class="etiqueta sucesso">Checklist finalizado</span></p>
     } @else if (confirmandoFinalizacao()) {
       <p>Depois de finalizado, o checklist não pode mais ser alterado. Deseja finalizar?</p>
       <div class="acoes">

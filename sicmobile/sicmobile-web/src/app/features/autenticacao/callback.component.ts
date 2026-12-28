@@ -7,14 +7,15 @@ import { AuthService } from '../../core/auth/auth.service';
   selector: 'app-callback',
   imports: [RouterLink],
   template: `
-    @if (erro()) {
-      <p class="erro">{{ erro() }}</p>
-      <a routerLink="/login">Voltar ao login</a>
-    } @else {
-      <p>Concluindo login...</p>
-    }
-  `,
-  styles: [`.erro { color:#b00020; }`]
+    <main class="pagina">
+      @if (erro()) {
+        <p class="erro" role="alert">{{ erro() }}</p>
+        <a routerLink="/login">Voltar ao login</a>
+      } @else {
+        <p>Concluindo login...</p>
+      }
+    </main>
+  `
 })
 export class CallbackComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);

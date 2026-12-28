@@ -1,1 +1,107 @@
-/* You can add global styles to this file, and also import other style files */
+/*
+ * Base visual do SIC-MOBILE, com as cores, a fonte e os componentes do CMS do Governo de SP:
+ * https://www.cms.sp.gov.br/cms/componentes
+ */
+@font-face { font-family: Rawline; font-weight: 400; font-display: swap; src: url('/fonts/rawline-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: Rawline; font-weight: 500; font-display: swap; src: url('/fonts/rawline-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: Rawline; font-weight: 600; font-display: swap; src: url('/fonts/rawline-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: Rawline; font-weight: 700; font-display: swap; src: url('/fonts/rawline-latin-700-normal.woff2') format('woff2'); }
+
+:root {
+  --cor-destaque: #ff161f;
+  --cor-titulo: #000;
+  --cor-texto: #333;
+  --cor-suave: #555;
+  --cor-fundo: #f0f0f0;
+  --cor-superficie: #fff;
+  --cor-borda: #ccc;
+  --cor-borda-campo: #888;
+  --cor-divisoria: #ededed;
+  --cor-faixa: #333;
+  --cor-acao: #000;
+  --cor-acao-texto: #fff;
+  --cor-link: #1351b4;
+  --cor-govbr: #1351b4;
+  --cor-erro: #e52207;
+  --cor-erro-fundo: #fde0db;
+  --cor-sucesso: #168821;
+  --cor-sucesso-fundo: #e3f5e1;
+  --cor-info-fundo: #d4e5ff;
+  --cor-aviso-fundo: #fff5c2;
+}
+
+:root.alto-contraste {
+  --cor-destaque: #ff0;
+  --cor-titulo: #fff;
+  --cor-texto: #fff;
+  --cor-suave: #fff;
+  --cor-fundo: #000;
+  --cor-superficie: #000;
+  --cor-borda: #fff;
+  --cor-borda-campo: #fff;
+  --cor-divisoria: #fff;
+  --cor-faixa: #fff;
+  --cor-acao: #ff0;
+  --cor-acao-texto: #000;
+  --cor-link: #ff0;
+  --cor-govbr: #000;
+  --cor-erro: #ff0;
+  --cor-erro-fundo: #000;
+  --cor-sucesso: #ff0;
+  --cor-sucesso-fundo: #000;
+  --cor-info-fundo: #000;
+  --cor-aviso-fundo: #000;
+  color-scheme: dark;
+}
+
+*, ::before, ::after { box-sizing: border-box; }
+
+body {
+  margin: 0; background: var(--cor-fundo); color: var(--cor-texto);
+  font-family: Rawline, Raleway, sans-serif; line-height: 1.5;
+}
+
+a { color: var(--cor-link); }
+:focus-visible { outline: 3px solid var(--cor-link); outline-offset: 2px; }
+
+h1 {
+  margin: 0 0 1.25rem; padding-left: 1rem; border-left: 4px solid var(--cor-destaque);
+  color: var(--cor-titulo); font-size: 1.5rem; font-weight: 600; line-height: 1.25;
+  text-transform: uppercase; overflow-wrap: anywhere;
+}
+
+a + h1 { margin-top: 0.75rem; }
+
+button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 44px; padding: 0.5rem 1.5rem; border: 1px solid var(--cor-borda-campo); border-radius: 50px;
+  background: var(--cor-superficie); color: var(--cor-titulo); font: inherit; font-weight: 600; cursor: pointer;
+}
+button:hover:enabled { background: var(--cor-fundo); }
+button:disabled { cursor: default; opacity: 0.55; }
+button.principal { border-color: var(--cor-acao); background: var(--cor-acao); color: var(--cor-acao-texto); }
+button.principal:hover:enabled { background: var(--cor-faixa); color: var(--cor-superficie); }
+
+input:not([type='checkbox'], [type='file']), select, textarea {
+  min-height: 44px; padding: 0.5rem 0.75rem; border: 1px solid var(--cor-borda-campo); border-radius: 4px;
+  background: var(--cor-superficie); color: var(--cor-texto); font: inherit;
+}
+input[type='checkbox'] { width: 1.25rem; height: 1.25rem; flex: none; accent-color: var(--cor-acao); }
+
+.pagina { max-width: 1200px; padding: 1.25rem 1rem 2rem; }
+.erro { color: var(--cor-erro); font-weight: 500; }
+
+/* Situação de um checklist ou de uma tarefa, com as cores do componente "Mensagem" do CMS. */
+.etiqueta {
+  display: inline-block; padding: 0.125rem 0.75rem; border: 1px solid transparent; border-radius: 1rem;
+  background: var(--cor-divisoria); color: #000; font-size: 0.875rem; font-weight: 600;
+}
+.etiqueta.info { background: var(--cor-info-fundo); }
+.etiqueta.aviso { background: var(--cor-aviso-fundo); }
+.etiqueta.sucesso { background: var(--cor-sucesso-fundo); }
+.etiqueta.negativa { background: var(--cor-erro-fundo); }
+.alto-contraste .etiqueta { border-color: #fff; background: #000; color: #fff; }
+
+@media (min-width: 1000px) {
+  .pagina { padding: 2.25rem; }
+}

@@ -4,10 +4,11 @@ import { RouterLink } from '@angular/router';
 import { mensagemDeErroApi } from '../../core/api/mensagem-erro';
 import { ChecklistResumo } from '../../core/api/modelos';
 import { TarefaApiService } from '../../core/api/tarefa-api.service';
+import { IconeComponent } from '../../shared/icone/icone.component';
 
 @Component({
   selector: 'app-minhas-tarefas',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink, IconeComponent],
   template: `
     <main class="pagina">
       <h1>Minhas tarefas</h1>
@@ -15,18 +16,27 @@ import { TarefaApiService } from '../../core/api/tarefa-api.service';
         <p class="erro" role="alert">{{ erro() }}</p>
         <button type="button" (click)="carregar()">Tentar de novo</button>
       } @else if (checklists(); as lista) {
-        @for (c of lista; track c.id) {
-          <a class="cartao" [routerLink]="['/tarefas', c.id]">
-            <strong>{{ c.nome }}</strong>
-            <span>{{ c.tituloProjeto }}</span>
-            @if (c.dataEntrega) {
-              <span>Entrega: {{ c.dataEntrega | date: 'dd/MM/yyyy' }}</span>
-            }
-            <span>{{ c.qtdConcluidos }} de {{ c.qtdItens }} tarefas concluídas</span>
-          </a>
-        } @empty {
-          <p>Nenhum checklist atribuído a você no momento.</p>
-        }
+        <div class="grade">
+          @for (c of lista; track c.id) {
+            <a class="cartao" [routerLink]="['/tarefas', c.id]">
+              <strong class="titulo">{{ c.nome }} <app-icone nome="avancar" /></strong>
+              <span>{{ c.tituloProjeto }}</span>
+              @if (c.dataEntrega) {
+                <span class="entrega">
+                  <app-icone nome="calendario" /> Entrega: {{ c.dataEntrega | date: 'dd/MM/yyyy' }}
+                </span>
+              }
+              <span class="andamento">
+                {{ c.qtdConcluidos }} de {{ c.qtdItens }} tarefas concluídas
+                <span class="barra" [class.completa]="c.qtdConcluidos === c.qtdItens">
+                  <span [style.width.%]="c.qtdItens ? (c.qtdConcluidos / c.qtdItens) * 100 : 0"></span>
+                </span>
+              </span>
+            </a>
+          } @empty {
+            <p>Nenhum checklist atribuído a você no momento.</p>
+          }
+        </div>
       } @else {
         <p>Carregando...</p>
       }
