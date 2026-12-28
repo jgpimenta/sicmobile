@@ -83,7 +83,7 @@ public sealed class GovBrAutenticacaoService(
             throw new UnauthorizedAccessException("Usuário inativo.");
 
         usuario.GovBrSub = sub;
-        usuario.Nome = claims.FindFirst("name")?.Value ?? usuario.Nome;
+        // O nome é o do cadastro: uma entidade não pode virar o nome da pessoa que entrou por ela.
         usuario.Email = claims.FindFirst("email")?.Value ?? usuario.Email;
         usuario.Telefone = claims.FindFirst("phone_number")?.Value ?? usuario.Telefone;
         usuario.DtAtualizacao = DateTime.UtcNow;

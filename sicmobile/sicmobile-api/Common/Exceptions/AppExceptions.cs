@@ -1,4 +1,4 @@
-﻿using SicMobile.Api.Domain.Enums;
+﻿﻿using SicMobile.Api.Domain.Enums;
 
 namespace SicMobile.Api.Common.Exceptions;
 
@@ -18,3 +18,6 @@ public sealed class RegraNegocioException(string mensagem)
 
 public sealed class TransicaoStatusInvalidaException(string mensagem)
     : AppException(StatusCodes.Status409Conflict, ErrorCode.TransicaoStatusInvalida, "Status inválido", mensagem);
+
+public sealed class ConflitoException(string mensagem)
+    : AppException(StatusCodes.Status409Conflict, ErrorCode.Conflito, "Conflito", mensagem);

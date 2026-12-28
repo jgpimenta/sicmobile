@@ -7,6 +7,8 @@ import { MinhasTarefasComponent } from './features/tarefas/minhas-tarefas.compon
 import { ExecutarChecklistComponent } from './features/tarefas/executar-checklist.component';
 import { AvaliacoesComponent } from './features/avaliacao/avaliacoes.component';
 import { AvaliarChecklistComponent } from './features/avaliacao/avaliar-checklist.component';
+import { UsuariosComponent } from './features/usuarios/usuarios.component';
+import { EditarUsuarioComponent } from './features/usuarios/editar-usuario.component';
 import { authGuard } from './core/auth/auth.guard';
 import { gestaoGuard } from './core/auth/gestao.guard';
 
@@ -19,5 +21,8 @@ export const routes: Routes = [
   { path: 'tarefas/:id', component: ExecutarChecklistComponent, canActivate: [authGuard] },
   { path: 'avaliacoes', component: AvaliacoesComponent, canActivate: [authGuard, gestaoGuard] },
   { path: 'avaliacoes/:id', component: AvaliarChecklistComponent, canActivate: [authGuard, gestaoGuard] },
+  { path: 'usuarios', component: UsuariosComponent, canActivate: [authGuard, gestaoGuard] },
+  { path: 'usuarios/novo', component: EditarUsuarioComponent, canActivate: [authGuard, gestaoGuard] },
+  { path: 'usuarios/:id', component: EditarUsuarioComponent, canActivate: [authGuard, gestaoGuard] },
   { path: '**', redirectTo: '' }
 ];

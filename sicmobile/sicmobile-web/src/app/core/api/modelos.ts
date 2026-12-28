@@ -15,6 +15,37 @@ export interface UsuarioResumo {
   perfil: string;
 }
 
+export type Perfil = 'Admin' | 'Gestao' | 'Colaborador' | 'Usuario';
+
+/** Linha da tela de cadastro de usuários. */
+export interface UsuarioLista {
+  id: string;
+  nome: string;
+  email: string;
+  cpfMascarado: string;
+  perfil: Perfil;
+  ativo: boolean;
+  jaAcessou: boolean;
+  /** Falso quando o usuário é Admin e quem consulta não é. */
+  podeEditar: boolean;
+}
+
+export interface DadosUsuario {
+  cpf: string;
+  nome: string;
+  email: string;
+  telefone?: string;
+  perfil: Perfil;
+}
+
+export interface Usuario extends DadosUsuario {
+  id: string;
+  ativo: boolean;
+  jaAcessou: boolean;
+  /** É o cadastro de quem está logado: perfil e situação não podem mudar. */
+  ehVoce: boolean;
+}
+
 export interface CriarChecklist {
   projetoId: string;
   nome: string;

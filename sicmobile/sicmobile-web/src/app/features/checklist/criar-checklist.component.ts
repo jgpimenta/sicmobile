@@ -6,6 +6,7 @@ import { ChecklistApiService } from '../../core/api/checklist-api.service';
 import { mensagemDeErroApi } from '../../core/api/mensagem-erro';
 import { Checklist, GrupoItem, Projeto, UsuarioResumo } from '../../core/api/modelos';
 import { ambienteLocal } from '../../core/ambiente-local';
+import { normalizar } from '../../shared/normalizar';
 import { PROJETO_FICTICIO } from './projeto-ficticio';
 
 /** Valor da opção do projeto fictício enquanto ele ainda não existe no banco. */
@@ -177,11 +178,6 @@ function novoItem() {
 
 function ehFicticio(projeto: Projeto): boolean {
   return projeto.numeroProcesso === PROJETO_FICTICIO.numeroProcesso;
-}
-
-/** Sem acentos e em minúsculas, para a busca. */
-function normalizar(texto: string): string {
-  return texto.normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase();
 }
 
 /** AAAA-MM-DD, o mesmo critério de "hoje" que a API usa. */

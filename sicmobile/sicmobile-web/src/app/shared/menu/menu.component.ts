@@ -44,6 +44,14 @@ import { IconeComponent } from '../icone/icone.component';
         >
           <app-icone nome="avaliar" /> <span>Avaliar envios</span>
         </a>
+        <a
+          routerLink="/usuarios"
+          routerLinkActive="ativo"
+          ariaCurrentWhenActive="page"
+          title="Usuários"
+        >
+          <app-icone nome="usuario" /> <span>Usuários</span>
+        </a>
       }
     </nav>
   `,

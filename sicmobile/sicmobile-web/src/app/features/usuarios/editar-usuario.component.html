@@ -1,0 +1,82 @@
+<main class="pagina">
+  <a routerLink="/usuarios">Voltar para Usuários</a>
+  <h1>{{ id() ? 'Editar usuário' : 'Cadastrar usuário' }}</h1>
+
+  @if (carregando()) {
+    <p>Carregando...</p>
+  } @else if (erroCarga()) {
+    <p class="erro" role="alert">{{ erroCarga() }}</p>
+    <button type="button" (click)="carregar()">Tentar de novo</button>
+  } @else {
+    @if (salvo(); as nome) {
+      <p class="salvo" role="status">Cadastro de {{ nome }} salvo.</p>
+    }
+    <form [formGroup]="form" (ngSubmit)="salvar()" [class.tentou]="tentouSalvar()">
+      <div class="painel">
+        <label class="campo curto">
+          CPF
+          <input
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            maxlength="14"
+            formControlName="cpf"
+            (blur)="formatar()"
+          />
+        </label>
+        @if (tentouSalvar() && form.controls.cpf.invalid) {
+          <p class="erro">Informe um CPF válido.</p>
+        }
+        <small>
+          @if (atual()?.jaAcessou) {
+            O CPF não muda depois do primeiro acesso.
+          } @else {
+            É por ele que a pessoa será reconhecida ao entrar com o Gov.br.
+          }
+        </small>
+
+        <label class="campo">
+          Nome
+          <input type="text" autocomplete="off" formControlName="nome" maxlength="200" />
+        </label>
+        <label class="campo">
+          E-mail
+          <input type="email" autocomplete="off" formControlName="email" maxlength="200" />
+        </label>
+        <label class="campo curto">
+          Telefone (opcional)
+          <input type="tel" autocomplete="off" formControlName="telefone" maxlength="20" />
+        </label>
+        <small>A cada acesso, e-mail e telefone são atualizados com os dados do Gov.br. O nome não muda.</small>
+      </div>
+
+      <div class="painel">
+        <label class="campo">
+          Perfil
+          <select formControlName="perfil">
+            <option value="" disabled>Selecione</option>
+            @for (p of perfis; track p.perfil) {
+              <option [value]="p.perfil">{{ p.descricao }}</option>
+            }
+          </select>
+        </label>
+        @if (id()) {
+          <label class="ativo">
+            <input type="checkbox" formControlName="ativo" />
+            Ativo: pode entrar no sistema e ser escolhido como executor
+          </label>
+        }
+        @if (atual()?.ehVoce) {
+          <small>Este é o seu cadastro. Outra pessoa precisa mudar o seu perfil ou inativar você.</small>
+        }
+      </div>
+
+      @if (erroSalvar()) {
+        <p class="erro" role="alert">{{ erroSalvar() }}</p>
+      }
+      <button type="submit" class="principal" [disabled]="salvando()">
+        {{ salvando() ? 'Salvando...' : id() ? 'Salvar alterações' : 'Cadastrar usuário' }}
+      </button>
+    </form>
+  }
+</main>
