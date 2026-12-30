@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Checklist, CriarChecklist, Projeto, UsuarioResumo } from './modelos';
+import { AtualizarChecklist, Checklist, CriarChecklist, Projeto, UsuarioResumo } from './modelos';
 
 @Injectable({ providedIn: 'root' })
 export class ChecklistApiService {
@@ -22,5 +22,13 @@ export class ChecklistApiService {
 
   criarChecklist(dados: CriarChecklist): Observable<Checklist> {
     return this.http.post<Checklist>(`${environment.apiUrl}/checklist`, dados);
+  }
+
+  obterChecklist(id: string): Observable<Checklist> {
+    return this.http.get<Checklist>(`${environment.apiUrl}/checklist/${id}`);
+  }
+
+  atualizarChecklist(id: string, dados: AtualizarChecklist): Observable<Checklist> {
+    return this.http.put<Checklist>(`${environment.apiUrl}/checklist/${id}`, dados);
   }
 }

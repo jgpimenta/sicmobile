@@ -11,12 +11,13 @@ namespace SicMobile.Api.Application.Services;
 
 public class ChecklistService(SicMobileDbContext db, IAccessScopeProvider escopo)
 {
-    public async Task<List<ChecklistResumoDto>> ListarPorProjetoAsync(Guid projetoId, CancellationToken ct)
+    /// Todos os checklists visíveis ao usuário, ou só os de um projeto. Os já finalizados ficam por último.
+    public async Task<List<ChecklistResumoDto>> ListarAsync(Guid? projetoId, CancellationToken ct)
         => await db.Checklists.AsNoTracking()
             .VisiveisPara(escopo)
-            .Where(c => c.ProjetoId == projetoId)
-            .OrderByDescending(c => c.DtGeracao)
-            .ParaResumo()
+            .Where(c => projetoId == null || c.ProjetoId == projetoId)
+            .OrderBy(c => c.Situacao).ThenBy(c => c.DataEntrega)
+            .ParaResumo(escopo.UsuarioId)
             .ToListAsync(ct);
 
     /// Checklists em andamento atribuídos ao usuário logado, pelo prazo mais próximo.
@@ -27,19 +28,7 @@ public class ChecklistService(SicMobileDbContext db, IAccessScopeProvider escopo
             .VisiveisPara(escopo)
             .Where(c => c.Situacao == SituacaoChecklist.EmAndamento && c.Executores.Any(e => e.UsuarioId == usuarioId))
             .OrderBy(c => c.DataEntrega)
-            .ParaResumo()
-            .ToListAsync(ct);
-    }
-
-    /// Checklists criados pelo usuário logado, que é quem avalia os envios. Os já finalizados ficam por último.
-    public async Task<List<ChecklistResumoDto>> ListarCriadosAsync(CancellationToken ct)
-    {
-        var usuarioId = escopo.UsuarioId;
-        return await db.Checklists.AsNoTracking()
-            .VisiveisPara(escopo)
-            .Where(c => c.CriadoPorId == usuarioId)
-            .OrderBy(c => c.Situacao).ThenBy(c => c.DataEntrega)
-            .ParaResumo()
+            .ParaResumo(usuarioId)
             .ToListAsync(ct);
     }
 
@@ -47,6 +36,8 @@ public class ChecklistService(SicMobileDbContext db, IAccessScopeProvider escopo
     {
         var checklist = await db.Checklists.AsNoTracking()
             .VisiveisPara(escopo)
+            .Include(c => c.Projeto)
+            .Include(c => c.CriadoPor)
             .Include(c => c.Executores).ThenInclude(e => e.Usuario)
             .FirstOrDefaultAsync(c => c.Id == id, ct)
             ?? throw new NaoEncontradoException("Checklist não encontrado.");
@@ -58,8 +49,11 @@ public class ChecklistService(SicMobileDbContext db, IAccessScopeProvider escopo
             .ToListAsync(ct);
 
         return new ChecklistDto(
-            checklist.Id, checklist.ProjetoId, checklist.Codigo, checklist.Nome, checklist.DataEntrega,
-            checklist.Situacao, checklist.CriadoPorId, checklist.DtGeracao, checklist.DtValidacaoFinalUtc,
+            checklist.Id, checklist.ProjetoId, checklist.Projeto.Objeto, checklist.Codigo, checklist.Nome,
+            checklist.DataEntrega, checklist.Situacao, checklist.CriadoPorId, checklist.CriadoPor?.Nome,
+            checklist.CriadoPorId == escopo.UsuarioId,
+            checklist.Situacao != SituacaoChecklist.Validado && TemPermissaoParaEditar(checklist),
+            checklist.DtGeracao, checklist.DtValidacaoFinalUtc, checklist.Versao,
             checklist.Executores.Select(e => new ExecutorDto(e.UsuarioId, e.Usuario.Nome)).OrderBy(e => e.Nome).ToList(),
             itens.Select(i => i.ParaDto()).ToList());
     }
@@ -93,10 +87,13 @@ public class ChecklistService(SicMobileDbContext db, IAccessScopeProvider escopo
         return await ObterAsync(checklist.Id, ct);
     }
 
-    /// Altera nome, prazo e executores enquanto a finalização não foi validada.
+    /// Altera nome, prazo, executores e itens, tudo de uma vez, enquanto a finalização não foi validada.
     public async Task<ChecklistDto> AtualizarAsync(Guid id, AtualizarChecklistDto dto, CancellationToken ct)
     {
-        var checklist = await ObterChecklistEditavelAsync(id, ct);
+        var checklist = await ObterParaEditarAsync(id, ct);
+        if (!checklist.Versao.SequenceEqual(dto.Versao))
+            throw new ConflitoException("Este checklist foi alterado por outra pessoa depois que você abriu a tela. Recarregue para ver a versão atual.");
+
         await db.Entry(checklist).Collection(c => c.Executores).LoadAsync(ct);
 
         if (dto.DataEntrega != checklist.DataEntrega) ValidarPrazo(dto.DataEntrega);
@@ -107,6 +104,8 @@ public class ChecklistService(SicMobileDbContext db, IAccessScopeProvider escopo
 
         db.ChecklistExecutores.RemoveRange(checklist.Executores.Where(e => !desejados.Contains(e.UsuarioId)));
         db.ChecklistExecutores.AddRange(novos.Select(u => new ChecklistExecutor { ChecklistId = id, UsuarioId = u }));
+
+        await AtualizarItensAsync(id, dto.Itens, ct);
 
         checklist.Nome = dto.Nome.Trim();
         checklist.DataEntrega = dto.DataEntrega;
@@ -119,7 +118,7 @@ public class ChecklistService(SicMobileDbContext db, IAccessScopeProvider escopo
 
     public async Task<ItemChecklistDto> AdicionarItemAsync(Guid checklistId, ItemChecklistEntradaDto dto, CancellationToken ct)
     {
-        await ObterChecklistEditavelAsync(checklistId, ct);
+        await ObterParaEditarAsync(checklistId, ct);
         var proximaOrdem = await db.ItensChecklist
             .Where(i => i.ChecklistId == checklistId && i.Ativo)
             .Select(i => (int?)i.Ordem).MaxAsync(ct) ?? 0;
@@ -133,7 +132,7 @@ public class ChecklistService(SicMobileDbContext db, IAccessScopeProvider escopo
 
     public async Task<ItemChecklistDto> AtualizarItemAsync(Guid checklistId, Guid itemId, ItemChecklistEntradaDto dto, CancellationToken ct)
     {
-        await ObterChecklistEditavelAsync(checklistId, ct);
+        await ObterParaEditarAsync(checklistId, ct);
         var item = await ObterItemNaoExecutadoAsync(checklistId, itemId, ct);
 
         item.Grupo = dto.Grupo;
@@ -147,7 +146,7 @@ public class ChecklistService(SicMobileDbContext db, IAccessScopeProvider escopo
     /// Exclusão lógica (Ativo = false): o item some do checklist, mas o histórico fica no banco.
     public async Task RemoverItemAsync(Guid checklistId, Guid itemId, CancellationToken ct)
     {
-        await ObterChecklistEditavelAsync(checklistId, ct);
+        await ObterParaEditarAsync(checklistId, ct);
         var item = await ObterItemNaoExecutadoAsync(checklistId, itemId, ct);
 
         if (!await db.ItensChecklist.AnyAsync(i => i.ChecklistId == checklistId && i.Ativo && i.Id != itemId, ct))
@@ -161,7 +160,7 @@ public class ChecklistService(SicMobileDbContext db, IAccessScopeProvider escopo
     /// O criador valida a finalização quando todas as tarefas já foram validadas por ele.
     public async Task<ChecklistDto> ValidarFinalizacaoAsync(Guid id, CancellationToken ct)
     {
-        var checklist = await ObterChecklistEditavelAsync(id, ct);
+        var checklist = await ObterEmAndamentoAsync(id, ct);
 
         if (checklist.CriadoPorId != escopo.UsuarioId)
             throw new SemPermissaoException("Só quem criou o checklist pode validar a finalização.");
@@ -183,9 +182,21 @@ public class ChecklistService(SicMobileDbContext db, IAccessScopeProvider escopo
         return await ObterAsync(id, ct);
     }
 
+    /// Só um Admin ou quem criou o checklist pode editá-lo. Os outros usuários de Gestao apenas consultam.
+    private bool TemPermissaoParaEditar(Checklist checklist) =>
+        escopo.Perfil == PerfilUsuario.Admin || checklist.CriadoPorId == escopo.UsuarioId;
+
+    private async Task<Checklist> ObterParaEditarAsync(Guid id, CancellationToken ct)
+    {
+        var checklist = await ObterEmAndamentoAsync(id, ct);
+        return TemPermissaoParaEditar(checklist)
+            ? checklist
+            : throw new SemPermissaoException("Só um Admin ou quem criou o checklist pode editá-lo.");
+    }
+
     /// Marca DtAtualizacao em toda alteração: assim a versão (rowversion) do checklist muda e, por exemplo,
     /// incluir um item ao mesmo tempo em que a finalização é validada resulta em 409, não em dado inconsistente.
-    private async Task<Checklist> ObterChecklistEditavelAsync(Guid id, CancellationToken ct)
+    private async Task<Checklist> ObterEmAndamentoAsync(Guid id, CancellationToken ct)
     {
         var checklist = await db.Checklists.VisiveisPara(escopo).FirstOrDefaultAsync(c => c.Id == id, ct)
                         ?? throw new NaoEncontradoException("Checklist não encontrado.");
@@ -207,6 +218,48 @@ public class ChecklistService(SicMobileDbContext db, IAccessScopeProvider escopo
             throw new RegraNegocioException("Este item já foi executado e não pode ser alterado nem removido.");
 
         return item;
+    }
+
+    /// Aplica só as diferenças. Se uma foto chegar para um item que está sendo alterado ou removido, a versão
+    /// (rowversion) do item faz a gravação falhar com 409.
+    private async Task AtualizarItensAsync(Guid checklistId, List<ItemChecklistEdicaoDto> enviados, CancellationToken ct)
+    {
+        var atuais = await db.ItensChecklist.Where(i => i.ChecklistId == checklistId && i.Ativo).ToListAsync(ct);
+        var executados = await db.RespostasVistoria
+            .Where(r => r.ItemChecklist.ChecklistId == checklistId)
+            .Select(r => r.ItemChecklistId).Distinct().ToListAsync(ct);
+
+        var ids = enviados.Where(e => e.Id != null).Select(e => e.Id!.Value).ToList();
+        if (ids.Distinct().Count() != ids.Count || ids.Except(atuais.Select(i => i.Id)).Any())
+            throw new ValidacaoException("Há itens repetidos ou que não pertencem a este checklist.");
+
+        foreach (var item in atuais)
+        {
+            var enviado = enviados.FirstOrDefault(e => e.Id == item.Id);
+            if (enviado is not null && enviado.Grupo == item.Grupo && enviado.Pergunta.Trim() == item.Pergunta)
+                continue;
+
+            if (executados.Contains(item.Id))
+                throw new RegraNegocioException($"O item \"{item.Pergunta}\" já foi executado e não pode ser alterado nem removido.");
+
+            if (enviado is null)
+            {
+                item.Ativo = false;
+            }
+            else
+            {
+                item.Grupo = enviado.Grupo;
+                item.Pergunta = enviado.Pergunta.Trim();
+            }
+            item.DtAtualizacao = DateTime.UtcNow;
+        }
+
+        var ordem = atuais.Select(i => i.Ordem).DefaultIfEmpty(0).Max();
+        foreach (var novo in enviados.Where(e => e.Id is null))
+            db.ItensChecklist.Add(new ItemChecklist
+            {
+                ChecklistId = checklistId, Grupo = novo.Grupo, Pergunta = novo.Pergunta.Trim(), Ordem = ++ordem
+            });
     }
 
     private async Task ValidarExecutoresAsync(List<Guid> usuariosIds, CancellationToken ct)

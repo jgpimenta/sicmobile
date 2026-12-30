@@ -22,7 +22,7 @@ import { IconeComponent } from '../../shared/icone/icone.component';
           </a>
           <a routerLink="/avaliacoes">
             <span class="icone"><app-icone nome="avaliar" /></span>
-            <span><strong>Avaliar envios</strong> Aprove ou recuse as fotos e finalize os checklists.</span>
+            <span><strong>Listagem de checklist</strong> Consulte e edite os checklists, aprove ou recuse as fotos e finalize.</span>
           </a>
           <a routerLink="/usuarios">
             <span class="icone"><app-icone nome="usuario" /></span>

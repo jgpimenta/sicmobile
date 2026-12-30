@@ -17,11 +17,19 @@ public sealed record CriarChecklistDto(
     [Required, MinLength(1)] List<ItemChecklistEntradaDto> Itens,
     [MaxLength(50)] string? Codigo);
 
-/// A lista de executores enviada substitui a atual.
+/// As listas de executores e de itens enviadas substituem as atuais: item sem Id é novo, e o que não vier é removido.
+/// Versao é a devolvida na consulta. Se alguém alterou o checklist depois dela, a API recusa com 409.
 public sealed record AtualizarChecklistDto(
     [Required, MaxLength(200)] string Nome,
     [Required] DateOnly DataEntrega,
-    [Required, MinLength(1)] List<Guid> ExecutoresIds);
+    [Required, MinLength(1)] List<Guid> ExecutoresIds,
+    [Required, MinLength(1)] List<ItemChecklistEdicaoDto> Itens,
+    [Required] byte[] Versao);
+
+public sealed record ItemChecklistEdicaoDto(
+    Guid? Id,
+    [EnumDataType(typeof(GrupoItemChecklist))] GrupoItemChecklist Grupo,
+    [Required, MaxLength(1000)] string Pergunta);
 
 public sealed record ItemChecklistDto(
     Guid Id, GrupoItemChecklist Grupo, string Pergunta, int Ordem, bool EhCritico,
@@ -31,10 +39,11 @@ public sealed record ExecutorDto(Guid UsuarioId, string Nome);
 
 public sealed record ChecklistResumoDto(
     Guid Id, Guid ProjetoId, int NumeroSicmobile, string TituloProjeto, string Codigo, string Nome,
-    DateOnly? DataEntrega, SituacaoChecklist Situacao, Guid? CriadoPorId, DateTime DtGeracao,
-    int QtdItens, int QtdConcluidos, int QtdValidados);
+    DateOnly? DataEntrega, SituacaoChecklist Situacao, Guid? CriadoPorId, string? NomeCriador, bool CriadoPorVoce,
+    DateTime DtGeracao, int QtdItens, int QtdConcluidos, int QtdValidados);
 
 public sealed record ChecklistDto(
-    Guid Id, Guid ProjetoId, string Codigo, string Nome, DateOnly? DataEntrega, SituacaoChecklist Situacao,
-    Guid? CriadoPorId, DateTime DtGeracao, DateTime? DtValidacaoFinalUtc,
+    Guid Id, Guid ProjetoId, string TituloProjeto, string Codigo, string Nome, DateOnly? DataEntrega,
+    SituacaoChecklist Situacao, Guid? CriadoPorId, string? NomeCriador, bool CriadoPorVoce, bool PodeEditar,
+    DateTime DtGeracao, DateTime? DtValidacaoFinalUtc, byte[] Versao,
     List<ExecutorDto> Executores, List<ItemChecklistDto> Itens);

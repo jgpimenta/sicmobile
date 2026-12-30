@@ -55,15 +55,34 @@ export interface CriarChecklist {
   itens: { grupo: GrupoItem; pergunta: string }[];
 }
 
+/** As listas substituem as atuais: item sem id é novo, e o que não for enviado é removido. */
+export interface AtualizarChecklist {
+  nome: string;
+  dataEntrega: string;
+  executoresIds: string[];
+  itens: { id?: string; grupo: GrupoItem; pergunta: string }[];
+  /** A recebida na consulta. A API recusa se alguém alterou o checklist depois dela. */
+  versao: string;
+}
+
 /** Validado: quem criou o checklist já o finalizou. */
 export type SituacaoChecklist = 'EmAndamento' | 'Validado';
 
 export interface Checklist {
   id: string;
+  tituloProjeto: string;
   codigo: string;
   nome: string;
-  dataEntrega: string;
+  /** Ausente só em checklists antigos. */
+  dataEntrega?: string;
   situacao: SituacaoChecklist;
+  /** Ausente só em checklists antigos. */
+  nomeCriador?: string;
+  /** Só quem criou avalia os envios e finaliza. */
+  criadoPorVoce: boolean;
+  /** Admin ou quem criou, enquanto não foi finalizado. */
+  podeEditar: boolean;
+  versao: string;
   executores: { usuarioId: string; nome: string }[];
   itens: ItemChecklist[];
 }
@@ -92,6 +111,9 @@ export interface ChecklistResumo {
   tituloProjeto: string;
   dataEntrega?: string;
   situacao: SituacaoChecklist;
+  criadoPorId?: string;
+  nomeCriador?: string;
+  criadoPorVoce: boolean;
   qtdItens: number;
   /** Inclui as já aprovadas. */
   qtdConcluidos: number;

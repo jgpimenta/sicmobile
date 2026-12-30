@@ -11,7 +11,7 @@ import { TarefaApiService } from '../../core/api/tarefa-api.service';
 import { IconeComponent } from '../../shared/icone/icone.component';
 import { FotoTarefaComponent } from './foto-tarefa.component';
 
-/** Quem criou o checklist aprova ou recusa cada envio e, com tudo aprovado, finaliza. */
+/** Quem criou o checklist aprova ou recusa cada envio e, com tudo aprovado, finaliza. Os demais só consultam. */
 @Component({
   selector: 'app-avaliar-checklist',
   imports: [DatePipe, RouterLink, ReactiveFormsModule, IconeComponent, FotoTarefaComponent],
@@ -27,6 +27,9 @@ export class AvaliarChecklistComponent implements OnInit {
   readonly erroCarga = signal<string | null>(null);
   readonly aprovadas = computed(
     () => this.checklist()?.itens.filter(i => i.situacao === 'Validada').length ?? 0
+  );
+  readonly nomesExecutores = computed(
+    () => this.checklist()?.executores.map(e => e.nome).join(', ') || 'nenhum'
   );
   readonly podeFinalizar = computed(() => {
     const total = this.checklist()?.itens.length ?? 0;

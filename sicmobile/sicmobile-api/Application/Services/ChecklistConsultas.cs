@@ -20,10 +20,11 @@ public static class ChecklistConsultas
         return query.Where(c => c.Executores.Any(e => e.UsuarioId == usuarioId));
     }
 
-    public static IQueryable<ChecklistResumoDto> ParaResumo(this IQueryable<Checklist> query) =>
+    public static IQueryable<ChecklistResumoDto> ParaResumo(this IQueryable<Checklist> query, Guid usuarioId) =>
         query.Select(c => new ChecklistResumoDto(
             c.Id, c.ProjetoId, c.Projeto.NumeroSicmobile, c.Projeto.Objeto, c.Codigo, c.Nome, c.DataEntrega,
-            c.Situacao, c.CriadoPorId, c.DtGeracao,
+            c.Situacao, c.CriadoPorId, c.CriadoPor != null ? c.CriadoPor.Nome : null, c.CriadoPorId == usuarioId,
+            c.DtGeracao,
             c.Itens.Count(i => i.Ativo),
             c.Itens.Count(i => i.Ativo && i.Situacao != SituacaoItem.Pendente),
             c.Itens.Count(i => i.Ativo && i.Situacao == SituacaoItem.Validada)));

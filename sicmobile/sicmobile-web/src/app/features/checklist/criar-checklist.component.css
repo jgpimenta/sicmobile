@@ -12,6 +12,10 @@ legend + * { clear: both; }
 .campo input, .campo select { width: 100%; font-weight: 400; }
 .curto { max-width: 220px; }
 .item { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.item small { flex-basis: 100%; }
+.item input:disabled { background: var(--cor-fundo); color: var(--cor-suave); }
+.fixo { font-weight: 400; overflow-wrap: anywhere; }
+.salvo { max-width: 860px; margin: 0 0 1rem; padding: 0.75rem 1rem; border: 1px solid var(--cor-sucesso); border-radius: 4px; background: var(--cor-sucesso-fundo); }
 .item input { flex: 1 1 240px; min-width: 0; }
 input[type='search'] { width: 100%; }
 .executores { max-height: 240px; overflow-y: auto; margin-top: 8px; }

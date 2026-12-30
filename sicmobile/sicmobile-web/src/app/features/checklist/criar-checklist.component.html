@@ -1,4 +1,7 @@
 <main class="pagina">
+  @if (id) {
+    <a [routerLink]="['/avaliacoes', id]">Voltar para o checklist</a>
+  }
   @if (carregando()) {
     <p>Carregando...</p>
   } @else if (erroCarga()) {
@@ -29,23 +32,36 @@
       </dd>
     </dl>
     <button type="button" class="principal" (click)="criarOutro()">Criar outro checklist</button>
+  } @else if (atual()?.situacao === 'Validado') {
+    <h1>Editar checklist</h1>
+    <p>Este checklist já foi finalizado e não pode mais ser alterado.</p>
+  } @else if (atual()?.podeEditar === false) {
+    <h1>Editar checklist</h1>
+    <p>Só um administrador ou quem criou este checklist pode editá-lo.</p>
   } @else {
-    <h1>Criar checklist</h1>
+    <h1>{{ id ? 'Editar checklist' : 'Criar checklist' }}</h1>
+    @if (salvo()) {
+      <p class="salvo" role="status">Alterações salvas.</p>
+    }
 
     <form [formGroup]="form" (ngSubmit)="salvar()" [class.tentou]="tentouSalvar()">
       <div class="painel">
-        <label class="campo">
-          Projeto
-          <select formControlName="projetoId">
-            <option value="" disabled>Selecione</option>
-            @if (mostrarFicticioACriar()) {
-              <option [value]="ficticioACriar">{{ tituloFicticio }}</option>
-            }
-            @for (p of projetos(); track p.id) {
-              <option [value]="p.id">{{ p.numeroSicmobile }} - {{ p.objeto }} ({{ p.numeroProcesso }})</option>
-            }
-          </select>
-        </label>
+        @if (atual(); as c) {
+          <div class="campo">Projeto <span class="fixo">{{ c.tituloProjeto }} (código {{ c.codigo }})</span></div>
+        } @else {
+          <label class="campo">
+            Projeto
+            <select formControlName="projetoId">
+              <option value="" disabled>Selecione</option>
+              @if (mostrarFicticioACriar()) {
+                <option [value]="ficticioACriar">{{ tituloFicticio }}</option>
+              }
+              @for (p of projetos(); track p.id) {
+                <option [value]="p.id">{{ p.numeroSicmobile }} - {{ p.objeto }} ({{ p.numeroProcesso }})</option>
+              }
+            </select>
+          </label>
+        }
 
         <label class="campo">
           Nome do checklist
@@ -84,11 +100,14 @@
             <button
               type="button"
               (click)="removerItem(i)"
-              [disabled]="form.controls.itens.length === 1"
+              [disabled]="item.disabled || form.controls.itens.length === 1"
               [attr.aria-label]="'Remover item ' + (i + 1)"
             >
               Remover
             </button>
+            @if (item.disabled) {
+              <small>Este item já teve envio e não pode mudar.</small>
+            }
           </div>
         }
         <button type="button" (click)="adicionarItem()">Adicionar item</button>
@@ -128,7 +147,7 @@
         <p class="erro" role="alert">{{ erroSalvar() }}</p>
       }
       <button type="submit" class="principal" [disabled]="salvando()">
-        {{ salvando() ? 'Salvando...' : 'Criar checklist' }}
+        {{ salvando() ? 'Salvando...' : id ? 'Salvar alterações' : 'Criar checklist' }}
       </button>
     </form>
   }

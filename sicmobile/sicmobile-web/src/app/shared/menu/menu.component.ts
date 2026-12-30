@@ -40,9 +40,9 @@ import { IconeComponent } from '../icone/icone.component';
           routerLink="/avaliacoes"
           routerLinkActive="ativo"
           ariaCurrentWhenActive="page"
-          title="Avaliar envios"
+          title="Listagem de checklist"
         >
-          <app-icone nome="avaliar" /> <span>Avaliar envios</span>
+          <app-icone nome="avaliar" /> <span>Listagem de checklist</span>
         </a>
         <a
           routerLink="/usuarios"

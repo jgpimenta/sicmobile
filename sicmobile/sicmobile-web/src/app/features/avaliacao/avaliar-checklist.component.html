@@ -1,12 +1,15 @@
 <main class="pagina">
-  <a routerLink="/avaliacoes">Voltar para avaliar envios</a>
+  <a routerLink="/avaliacoes">Voltar para a listagem de checklist</a>
   @if (erroCarga()) {
     <p class="erro" role="alert">{{ erroCarga() }}</p>
     <button type="button" (click)="carregar()">Tentar de novo</button>
   } @else if (checklist(); as c) {
     <h1>{{ c.nome }}</h1>
     <div class="cartao resumo">
+      <span>{{ c.tituloProjeto }}</span>
       <span>Código {{ c.codigo }}</span>
+      <span>Criado por {{ c.criadoPorVoce ? 'você' : (c.nomeCriador ?? 'pessoa não registrada') }}</span>
+      <span>Executores: {{ nomesExecutores() }}</span>
       @if (c.dataEntrega) {
         <span class="entrega">
           <app-icone nome="calendario" /> Entrega: {{ c.dataEntrega | date: 'dd/MM/yyyy' }}
@@ -18,7 +21,21 @@
           <span [style.width.%]="c.itens.length ? (aprovadas() / c.itens.length) * 100 : 0"></span>
         </span>
       </span>
+      @if (c.podeEditar) {
+        <div class="acoes">
+          <button type="button" [routerLink]="['/checklists', c.id, 'editar']">Editar checklist</button>
+        </div>
+      }
     </div>
+    @if (!c.criadoPorVoce && c.situacao !== 'Validado') {
+      <p>
+        @if (c.nomeCriador) {
+          Só {{ c.nomeCriador }}, que criou este checklist, pode avaliar os envios e finalizar.
+        } @else {
+          Este checklist não tem registro de quem o criou. O Admin que salvar uma edição passa a avaliar os envios.
+        }
+      </p>
+    }
 
     <ul class="lista">
       @for (item of c.itens; track item.id) {
@@ -33,7 +50,9 @@
             @if (item.situacao === 'Validada') {
               <span class="etiqueta sucesso">Aprovada</span>
             } @else if (item.situacao === 'Concluida') {
-              <span class="etiqueta aviso">Aguardando sua avaliação</span>
+              <span class="etiqueta aviso">
+                Aguardando {{ c.criadoPorVoce ? 'sua avaliação' : 'avaliação' }}
+              </span>
             } @else if (item.motivoReprovacao) {
               <span class="etiqueta negativa">Recusada</span>
             } @else {
@@ -64,7 +83,7 @@
             }
           }
 
-          @if (item.situacao === 'Concluida') {
+          @if (c.criadoPorVoce && item.situacao === 'Concluida') {
             @if (recusandoId() === item.id) {
               <label class="justificativa">
                 Por que você está recusando?
@@ -112,6 +131,8 @@
 
     @if (c.situacao === 'Validado') {
       <p><span class="etiqueta sucesso">Checklist finalizado</span></p>
+    } @else if (!c.criadoPorVoce) {
+      <!-- Só quem criou finaliza. -->
     } @else if (confirmandoFinalizacao()) {
       <p>Depois de finalizado, o checklist não pode mais ser alterado. Deseja finalizar?</p>
       <div class="acoes">

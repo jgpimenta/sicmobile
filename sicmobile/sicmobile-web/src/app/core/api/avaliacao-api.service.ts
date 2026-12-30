@@ -4,14 +4,15 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Checklist, ChecklistResumo, ItemChecklist } from './modelos';
 
-/** Avaliação dos envios. A API só aceita de quem criou o checklist. */
+/** Consulta dos checklists e avaliação dos envios. A API só aceita a avaliação de quem criou o checklist. */
 @Injectable({ providedIn: 'root' })
 export class AvaliacaoApiService {
   private readonly http = inject(HttpClient);
   private readonly url = `${environment.apiUrl}/checklist`;
 
-  listarCriados(): Observable<ChecklistResumo[]> {
-    return this.http.get<ChecklistResumo[]>(`${this.url}/criados`);
+  /** Os criados por qualquer pessoa. */
+  listar(): Observable<ChecklistResumo[]> {
+    return this.http.get<ChecklistResumo[]>(this.url);
   }
 
   aprovar(checklistId: string, itemId: string): Observable<ItemChecklist> {

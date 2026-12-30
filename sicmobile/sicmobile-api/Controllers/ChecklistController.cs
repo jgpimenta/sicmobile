@@ -7,27 +7,21 @@ using SicMobile.Api.Infrastructure.Auth;
 namespace SicMobile.Api.Controllers;
 
 /// Checklists de um projeto e seus itens. Consultar: Admin, Gestao e os executores designados.
-/// Criar e editar: Admin e Gestao. Validar a finalização: só quem criou o checklist.
+/// Criar: Admin e Gestao. Editar: Admin e quem criou o checklist. Validar a finalização: só quem criou o checklist.
 [ApiController]
 [Route("api/[controller]")]
 [Authorize]
 public class ChecklistController(ChecklistService checklists) : ControllerBase
 {
-    /// GET /api/checklist?projetoId=...
+    /// GET /api/checklist, ou ?projetoId=... para ver só os de um projeto (tela de avaliação e consulta).
     [HttpGet]
-    public async Task<ActionResult<List<ChecklistResumoDto>>> Listar([FromQuery] Guid projetoId, CancellationToken ct)
-        => Ok(await checklists.ListarPorProjetoAsync(projetoId, ct));
+    public async Task<ActionResult<List<ChecklistResumoDto>>> Listar([FromQuery] Guid? projetoId, CancellationToken ct)
+        => Ok(await checklists.ListarAsync(projetoId, ct));
 
     /// Checklists em andamento atribuídos ao usuário logado (tela inicial do app).
     [HttpGet("meus")]
     public async Task<ActionResult<List<ChecklistResumoDto>>> Meus(CancellationToken ct)
         => Ok(await checklists.ListarAtribuidosAsync(ct));
-
-    /// Checklists criados pelo usuário logado (tela de avaliação dos envios).
-    [HttpGet("criados")]
-    [Authorize(Policy = Policies.GestaoOuAdmin)]
-    public async Task<ActionResult<List<ChecklistResumoDto>>> Criados(CancellationToken ct)
-        => Ok(await checklists.ListarCriadosAsync(ct));
 
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<ChecklistDto>> Obter(Guid id, CancellationToken ct)
@@ -41,7 +35,7 @@ public class ChecklistController(ChecklistService checklists) : ControllerBase
         return CreatedAtAction(nameof(Obter), new { id = criado.Id }, criado);
     }
 
-    /// Altera nome, data de entrega e executores.
+    /// Altera nome, data de entrega, executores e itens.
     [HttpPut("{id:guid}")]
     [Authorize(Policy = Policies.GestaoOuAdmin)]
     public async Task<ActionResult<ChecklistDto>> Atualizar(Guid id, [FromBody] AtualizarChecklistDto dto, CancellationToken ct)

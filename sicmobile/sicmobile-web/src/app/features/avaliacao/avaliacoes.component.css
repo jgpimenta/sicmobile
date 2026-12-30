@@ -1,7 +1,11 @@
 h2 { margin: 0; color: var(--cor-titulo); font-size: 1.125rem; font-weight: 600; }
 table { width: 100%; border-collapse: collapse; }
 td { overflow-wrap: anywhere; }
-td[data-rotulo] { white-space: nowrap; }
+td[data-rotulo]:not(.criador) { white-space: nowrap; }
+.filtros { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem; }
+.filtros label { display: flex; flex-direction: column; gap: 0.25rem; flex: 1 1 200px; min-width: 0; font-weight: 600; }
+.filtros .busca { flex: 3 1 280px; }
+.filtros input, .filtros select { width: 100%; font-weight: 400; }
 tr { position: relative; }
 .nome a { color: var(--cor-titulo); font-weight: 600; }
 /* A linha inteira leva ao checklist. */

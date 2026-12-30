@@ -17,6 +17,7 @@ export const routes: Routes = [
   { path: 'autenticacao/callback', component: CallbackComponent },
   { path: '', component: HomeComponent, canActivate: [authGuard] },
   { path: 'checklists/novo', component: CriarChecklistComponent, canActivate: [authGuard, gestaoGuard] },
+  { path: 'checklists/:id/editar', component: CriarChecklistComponent, canActivate: [authGuard, gestaoGuard] },
   { path: 'tarefas', component: MinhasTarefasComponent, canActivate: [authGuard] },
   { path: 'tarefas/:id', component: ExecutarChecklistComponent, canActivate: [authGuard] },
   { path: 'avaliacoes', component: AvaliacoesComponent, canActivate: [authGuard, gestaoGuard] },
